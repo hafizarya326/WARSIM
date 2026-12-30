@@ -1,17 +1,3 @@
-// Cuboid with endpoints at two joints, expressed in local Y/Z.
-function bone(x,y,z,a,u,y0,z0,y1,z1,w,d,color){
- const l=Math.hypot(y1-y0,z1-z0)||1
- const ny=-(z1-z0)*d/(2*l),nz=(y1-y0)*d/(2*l),c=cos(a),s=sin(a)
- const v=(k,t,n)=>{
-  const X=u+k*w/2,Y=(t?y1:y0)+ny*n,Z=(t?z1:z0)+nz*n
-  return loc(x+X*c-Z*s,y+Y,z+X*s+Z*c)
- }
- const A=v(-1,0,-1),B=v(1,0,-1),C=v(1,1,-1),D=v(-1,1,-1)
- const E=v(-1,0,1),F=v(1,0,1),G=v(1,1,1),I=v(-1,1,1)
- face(A,B,C,D,rgba(color,.84));face(E,F,G,I,rgba(color,.93))
- face(A,E,I,D,rgba(color,.78));face(B,F,G,C,rgba(color,.72))
- face(D,C,G,I,rgba(color,.87));face(A,B,F,E,rgba(color,1.02))
-}
 function along(path,f){
  const dist=[]
  let length=0
@@ -21,51 +7,90 @@ function along(path,f){
  const pos=length*clamp(f,0,1)
  const i=Math.max(0,dist.findIndex(d=>d>=pos))
  const p=path[i],q=path[i+1],u=(pos-(dist[i-1]||0))/Math.max(.001,dist[i]-(dist[i-1]||0))
- return [p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,Math.atan2(q[0]-p[0],p[1]-q[1]),pos]
+ const heading=(m,n)=>Math.atan2(n[0]-m[0],m[1]-n[1])
+ const a=heading(p,q)
+ const toward=(angle,f)=>Math.atan2(Math.sin(angle-a),Math.cos(angle-a))*.5*smoothSeat(f)
+ let yaw=a
+ if(i>0)yaw+=toward(heading(path[i-1],p),1-(pos-dist[i-1])/.24)
+ if(i+2<path.length)yaw+=toward(heading(q,path[i+2]),1-(dist[i]-pos)/.24)
+ return [p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,yaw,pos]
 }
-function walk(id,path,f,worker=-1){
- const [x,z,a,d]=along(path,f)
- person(x,z,id,a,sin(6.3*d),0,worker)
+function distanceTo(path,index){
+ let d=0
+ for(let i=1;i<=index;i++)d+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1])
+ return d
 }
-function visitor(id,x,z,age,gamepad=false,partner=false){
- const side=Math.sign(x)
- const path=gamepad?[[partner?.71:0,partner?1.7:1.47],[partner?1.21:.38,2.68],[partner?1.21:.38,partner?9.35:9.75],[x,partner?9.35:9.75],[x,z]] :
- [[0,1.47],[side*1.47,2.32],[side*1.32,z-.85],[x,z-.85],[x,z]]
- if(age<.67)person(path[0][0],path[0][1],id)
- else if(age<4.48)walk(id,path,(age-.67)/3.81)
- else person(x,z,id,PI,0,clamp((age-4.48)/.52,0,1),-1,0,gamepad)
+function walk(id,path,f,worker=-1,duration=5,source='jalan'){
+ const [x,z,a,d]=along(path,f),speed=distanceTo(path,path.length-1)/duration
+ return person(x,z,id,a,sin(6.3*d),0,worker,0,false,false,{
+  state:source==='door'?visitState('door',f):source==='exit'?'pulang':source==='line'?'antre':'berjalan',
+  distance:d,speed,walking:true,free:true
+ })
+}
+function visitor(id,x,z,age,pad=false,out=false){
+ const s=currentRoom
+ const paidHere=!out&&changeBills.length>0&&Math.abs(time-passEnd+.78-age)<.17
+ const exchange=paidHere&&age<.78
+ const t=paidHere&&age<4.18?.21+3.97*clamp((age-.78)/3.4,0,1):age
+ const [u,v,a,stride,sit,distance=0,speed=0]=guestPose(x,z,t,pad,out)
+ const phase=exchange?'bayar':visitState(out?'exit':'seat',age,sit)
+ const pc=pad?s.ps:s.pcs.find(p=>p.id===id)
+ const live=phase==='bermain',broken=pc&&(pad?pc.broken:pc.fault)
+ const last=live&&!broken&&pc&&pc.left<2.15
+ const reaction=last?smoothSeat((2.15-pc.left)/.34)*smoothSeat(pc.left/.43):0
+ const game=pad&&live?matchState(37-pc.left,pc.games):null
+ const team=x<4.5?0:1
+ const win=pad?game?.winner===team:id%3!==1
+ const cheer=game&&!broken?game.excitement:0
+ const phonesOn=pad?0:out?sin(PI*clamp(age/.46,0,1)):smoothSeat((age-4.39)/.24)*smoothSeat((5-age)/.19)
+ const p=person(u,v,id,a,stride,sit,-1,0,pad,false,{
+  state:phase,walking:speed>0,speed,distance,free:speed>0&&Math.abs(x-u)>.25&&phase!=='bayar',
+  phones:!pad&&(out?age<.23:age>=4.67),phonesOn,
+  take:exchange&&(!pad||x<4.5)?sin(PI*clamp(age/.78,0,1)):0,
+  joy:Math.max(win?reaction:0,team===game?.goal?cheer:0),
+  sad:live&&broken?.78+.18*sin(time*3):Math.max(win?0:reaction,team===game?.goal?0:cheer),
+  padSide:team,press:game&&!broken?Math.sin(pc.left*18+team*2.1):0,
+  talking:live&&!!broken
+ })
+ return p
 }
 function leaving(e){
- const {x,z,id,t}=e
- if(t<.52&&!e.skip){person(x,z,id,PI,0,1-t/.52);return}
- let route
- if(e.skip)route=[[x,z],[.69,2.5],[.67,11.95]]
- else if(e.pad){
-  const lane=x>4.5?1.01:.22,turn=x>4.5?9.29:9.78
-  route=[[x,z],[x,turn],[lane,turn],[lane,11.95]]
- }
- else route=[[x,z],[x,z-.83],[Math.sign(x)*.79,z-.83],[.66,z-.56],[.62,11.95]]
- walk(id,route,(t-(e.skip?0:.52))/(4.85-(e.skip?0:.52)))
+ if(e.skip){
+  const lane=e.x>.5?.88:.14
+  const p=walk(e.id,[[e.x,e.z],[lane,2.5],[lane,11.95]],e.t/4.85,-1,4.85,'exit')
+  p.sad=smoothSeat(1-e.t/1.4)
+ }else visitor(e.id,e.x,e.z,e.t,e.pad,true)
 }
 function queueActors(s){
- const id=order(s).id, f=1-s.arrive/(s.gap||4.2)
+ const o=order(s),id=o.id,duration=s.gap||4.2,f=1-s.arrive/duration
  if(s.arrive>0){
-  if(f<.28)person(-.57,3.23,id,.23)
-  else walk(id,[[-.57,3.23],[-.30,2.46],[0,1.47]],(f-.28)/.72)
-  walk(id+1,[[-.48,5.68],[-.50,4.18],[-.57,3.23]],f)
-  if(order(s).pair)walk(id+31,[[.58,5.5],[.57,3.3],[.71,1.7]],f)
+  if(f<.28)person(-.57,3.23,id,.23,0,0,-1,0,false,false,{state:'antre'})
+  else walk(id,[[-.57,3.23],[-.30,2.46],[0,1.47]],(f-.28)/.72,-1,duration*.72,'line')
+  walk(id+1,[[-.48,5.68],[-.50,4.18],[-.57,3.23]],f,-1,duration,'line')
+  if(o.pair)walk(id+31,[[.58,11.9],[.57,3.3],[.71,1.7]],f,-1,duration,'line')
  }else {
-  person(0,1.47,id,0,0,false,-1,mode==='cash'?0:order(s).paid)
-  if(order(s).pair)person(.71,1.7,id+31,-.23)
-  person(-.57,3.23,id+1,.23)
+  const t=s.clockOn?s.ageInLine:time
+  const urgent=s.patience<9,paid=mode==='cash'
+  const stage=visitState('till',paid?1:t)
+  const give=paid||stage!=='bayar'?0:smoothSeat((t-.8)/.47)
+  const pocket=smoothSeat((t-.15)/.38)*(1-give)
+  person(0,1.47,id,0,0,false,-1,paid?0:o.paid,false,false,{
+   state:stage,give,pocket,talking:time%10<3.15,
+   sad:urgent?.8:0,glance:urgent?.21*sin(4*time):0
+  })
+  if(o.pair)person(.71,1.7,id+31,-.23,0,0,-1,0,false,false,{state:'antre',glance:-.54})
+  const phone=smoothSeat((sin((time+id)*.88)+.5)*1.6)
+  person(-.57,3.23,id+1,.23,0,0,-1,0,false,false,{state:'antre',phone})
  }
- const entering=clamp(s.entry/4.0,0,1)
- const rush=period(s).rush
+ const entering=clamp(s.entry/4,0,1),rush=period(s).rush
  if(rush){
-  if(f<1)walk(id+2,[[-.43,7.55],[-.48,5.68]],f)
-  else person(-.48,5.68,id+2,0)
+  if(f<1)walk(id+2,[[-.43,7.55],[-.48,5.68]],f,-1,duration,'line')
+  else person(-.48,5.68,id+2,0,0,0,-1,0,false,false,{state:'antre',phone:period(s).night?.93:0})
  }
- if(entering===1)person(-.43,rush?7.55:5.68,id+(rush?3:2),.12)
- else walk(id+(rush?3:2),[[-.44,11.96],[-.47,8.08],[-.43,rush?7.55:5.68]],entering)
+ const next=id+(rush?3:2)
+ // Friends arrive together on selected visits. Only the ticket holder enters the billing line.
+ socialArrival(s,entering,next,rush)
+ if(entering===1)person(-.43,rush?7.55:5.68,next,.12,0,0,-1,0,false,false,{state:'antre',glance:.46*sin(time*.9)})
+ else walk(next,[[-.44,11.96],[-.47,8.08],[-.43,rush?7.55:5.68]],entering,-1,4,'door')
  for(const e of s.exits)leaving(e)
 }

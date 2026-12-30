@@ -11,65 +11,14 @@ function goBench(ps=false){
  const list=nextTarget(),a=state.assembly
  if(!ps&&!list.includes(a.at))a.at=list[0]??-1
  const [x,z]=ps?spot.ps:spot.bench
- Object.assign(camera,{x:ps?x-.92:x,z:z-.26,yaw:(ps?.405:0)+(W>860?.324:0),tilt:ps?.013:.085})
+ Object.assign(camera,{x:ps?x-.59:x,z:z-.26,yaw:(ps?.405:0)+(W>860?.324:0),tilt:ps?.013:.085})
  openMode(ps?'ps':'bench')
+ if(!ps)enterLab()
  if(ps){
   psOrigin={...camera};psOrigin.yaw=.405
-  closePS=false;loungeTime=0;psCamera()
+  watching=false;loungeView=0;closePS=!!state.ps.broken;loungeTime=0;psCamera()
  }
  renderWorld(state)
-}
-function workPanel(ps=false){
- if(ps)return psPanel()
- const wide=W>H*1.12&&W>=590&&H<657
- const w=wide?793:405,h=wide?398:619,end=panel(w,h,false,!wide)
- glyph(ps?'game':'CPU',30,29,24,gold)
- text(ps?'Pojok PS':'Meja rakit PC',52,29,22,milk)
- button('back','×',w-55,10,40,39,coal,milk)
- text('Kas  '+rp(state.cash),18,68,16,aqua,'left',147)
- const x=wide?404:16
- {
-  const a=state.assembly,n=a.parts.length,choices=nextTarget(),m=spec(a.parts)
-  const cost=a.parts.reduce((v,t,i)=>v+hardware[i][t][1]*1000,0)
-  button('cycle',!choices.length?'Semua meja terpakai':(a.at<0?'PC baru #'+(state.pcs.length+1):'Ganti '+pcno(a.at))+'   ·   Ganti tujuan',168,50,220,37,coal,aqua,choices.length>1)
-  for(let i=0;i<5;i++){
-   const t=a.parts[i],y=110+(wide?45:30)*i
-   const ink=i===n?gold:t===undefined?muted:aqua
-   glyph(components[i],28,y,19,ink)
-   text(components[i],48,y+1,15,ink)
-   text(t===undefined?(i===n?'Pilih komponen':'Belum dipasang'):hardware[i][t][0]+'  ·  '+types[t],119,y+1,15,t===undefined?muted:aqua,'left',175)
-   if(t!==undefined)text(rp(hardware[i][t][1]*1000),386,y+1,15,milk,'right')
-  }
-  const fy=wide?329:249
-  rect(15,fy,375,wide?49:34,coal,9)
-  text('Modal  '+rp(cost),26,fy+(wide?25:18),16,milk)
-  if(m)text(types[m.tier]+'  ·  '+rp(m.rate)+'/jam',379,fy+(wide?25:18),15,aqua,'right',200)
-  const sy=wide?72:309
-  if(n<5){
-   text('Pasang '+components[n],x,sy,18,milk)
-   text('Stok gudang',x+372,sy,15,muted,'right')
-   for(let t=0;t<3;t++){
-    const [name,price]=hardware[n][t],qty=state.stock[n*3+t],y=sy+21+t*46
-    button('fit'+t,'',x,y,373,40,coal,milk,qty>0)
-    text(types[t],x+12,y+21,15,stockColors[t])
-    text(name,x+90,y+21,15,qty?milk:muted,'left',89)
-    text(rp(price*1000),x+260,y+21,15,milk,'right')
-    text(qty+' unit',x+357,y+21,15,qty?aqua:muted,'right')
-   }
-  }else{
-   text('Beban '+m.draw+' W   ·   PSU '+m.watts+' W',x,sy+3,17,milk)
-   text(!a.post?'Semua bagian siap. Lakukan tes nyala.':m.weak?'PSU lemah. PC bisa mati saat dipakai!':'Lulus tes nyala · Daya mencukupi.',x,sy+34,15,a.post&&m.weak?peach:aqua,'left',370)
-   text(m.tier===0?'Untuk tugas dan browsing':m.tier===1?'Untuk game ringan':'Untuk game berat dan mabar',x,sy+65,14,muted)
-   const valid=choices.includes(a.at)
-   button(a.post?'install':'boot',!a.post?'Tes nyala':!valid?'Tunggu meja kosong':m.weak?'Pasang dengan risiko':'Pasang di warnet',x,sy+96,373,49,m.weak&&a.post?peach:gold,deep,!a.post||valid)
-  }
-  button('unfit','Lepas terakhir',x,sy+162,179,40,coal,milk,n>0)
-  button('unfitAll','Bongkar rakitan',x+189,sy+162,184,40,coal,peach,n>0)
-  nav('tostore','shop','Ke toko PC',x,sy+211,179,43,gold,deep)
-  nav('stock','box','Gudang · '+count(state.stock),x+189,sy+211,184,43,aqua,deep)
- }
- button('shop','Kembali ke usaha',x,h-47,373,36,coal,milk)
- end()
 }
 function operations(){
  const goals=mode==='goals',wide=W>=590&&W>H*1.08
@@ -115,13 +64,24 @@ function workAction(id){
   if(id==='cycle'){
    const l=nextTarget();if(l.length)a.at=l[(l.indexOf(a.at)+1)%l.length]
   }
-  if(id.startsWith('fit'))part(state,+id.slice(3))
-  if(id==='unfit'||id==='unfitAll')undoBuild(state,id==='unfitAll')
-  if(id==='boot'){const m=boot(state);if(m)fx(m.weak?'fault':'repair')}
+  if(id.startsWith('fit')&&part(state,+id.slice(3))){
+   slotIndex=a.parts.length-1;labMotion(slotIndex);testTime=-8;fx('repair')
+  }
+  if(id==='unfit'||id==='unfitAll'){
+   const old=a.parts.at(-1)
+   if(undoBuild(state,id==='unfitAll')){
+    slotIndex=a.parts.length;testTime=-8
+    if(id==='unfit')labMotion(slotIndex,old)
+    else lab.animation=null
+   }
+  }
+  if(id==='boot'){const m=boot(state);if(m)testTime=rigTime;if(m)fx(m.weak?'fault':'repair')}
   if(id==='install'&&deployPC(state)){fx('repair');openMode('room');note('PC terpasang. Cek tarif di Layanan PC.')}
  }else if(mode==='ps'){
   if(id.startsWith('kit')&&buyPart(state,+id.slice(3)))fx('cash')
-  if(id.startsWith('fixpad')&&fixPad(state,+id.slice(6)))fx('repair')
+  if(id.startsWith('fixpad')&&fixPad(state,+id.slice(6))){
+   closePS=!!state.ps.broken;psCamera();fx('repair')
+  }
  }else if(mode==='goals'&&id.startsWith('goal')){
   if(claim(state,+id.slice(4)))fx('cash')
  }else if(mode==='service'&&id.startsWith('service')){
@@ -134,7 +94,7 @@ function workAction(id){
 }
 function toDesk(i){
  const [x,z]=seats[i]
- if(zone()!=='warnet'){openMode('room');navigate(true,[x,z-2.55,0]);return}
- Object.assign(camera,{x,z:z-2.55,yaw:0,tilt:.235})
+ if(zone()!=='warnet'){openMode('room');navigate(true,[x,z-2.34,0]);return}
+ Object.assign(camera,{x:x+.664,z:z-2.086,yaw:-.273,tilt:.271})
  openMode('room')
 }

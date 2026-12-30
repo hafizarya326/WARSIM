@@ -27,6 +27,7 @@ function storeArt(){
  })))
 }
 function storeBlock(x,z){
+ if(x>19.29&&x<23.12&&z<-.35||Math.hypot(x-20.44,z-1.74)<.55||Math.hypot(x-27.45,z-10.88)<.48)return true
  if(x>21.8&&x<26.22&&z>.52&&z<3.29)return true
  return racks.some(([a,b])=>Math.abs(x-a)<.83&&Math.abs(z-b)<1.72)
 }
@@ -58,6 +59,27 @@ function storeStatic(night){
  sign(24,.68,3.031,1.857,.39,art.pos,PI)
  box(23.07,1.407,2.53,.798,.515,.2,INK);box(23.07,1.37,2.649,.542,.08,.025,TEAL)
  for(let n=0;n<3;n++)box(25.24,1.23+n*.163,2.5,.71,.15,.48,stockColors[n])
+ for(const n of [-1,1]){
+  neon(24+n*4.11,3.84,5,.071,.061,12.68,'#95f6ff')
+  for(let k=0;k<3;k++){
+   const z=1+k*4
+   box(24+n*2.62,4.17,z,.684,.07,3.58,ink)
+   neon(24+n*2.62,4.035,z,.24,.074,3.04,'#fffbe9')
+   studio?.contact(24+n*4.39,.017,z+.7,2.48,4.85,.68)
+  }
+ }
+ for(let i=0;i<3;i++){
+  const x=20.1+i*1.11
+  roundBox(x,.51,-1.15,1,.98,1,ink,.055)
+  neon(x,.99,-1.15,1,.031,.991,stockColors[i])
+  roundBox(x,1.49,-1.15,.62,.92,.69,graphite,.043)
+  for(let k=0;k<2;k++){
+   tube(x,1.27+k*.41,-.79,.37,.046,.37,stockColors[i],0,PI/2)
+   tube(x,1.27+k*.41,-.751,.29,.052,.29,ink,0,PI/2)
+  }
+ }
+ for(let j=0;j<10;j++)box(23.64+j*.042,1.159,2.759,.033,.041,.165,graphite)
+ studio?.contact(24,.017,2.49,6.04,2.56,.83)
  plant(20.44,1.74,1.24);plant(27.45,10.88,.94)
  racks.forEach(([x,z],i)=>{
   if(!visible(x,1.56,z,2.74))return
@@ -77,6 +99,10 @@ function storeMotion(){
  person(24,1.61,9,PI,0,false,2)
  
 }
+function findInStore(i){
+ const [x,z]=racks[i]||[24,4]
+ navigate(false,i===5?[24,4,PI]:[x>24?26.5:21.5,Math.round(z*2)/2,x>24?PI/2:-PI/2])
+}
 function storeAction(id){
  if(id==='tostore'){openMode('room');navigate(false);return true}
  if(id==='cart'||id==='stock'||id==='map'||id==='checkout'){
@@ -89,8 +115,7 @@ function storeAction(id){
  }
  if(!['stock','cart','shelf','map'].includes(mode))return false
  if(id.startsWith('find')){
-  const i=+id.slice(4),[x,z]=racks[i]||[24,4]
-  openMode('room');navigate(false,i===5?[24,4,PI]:[x>24?26.5:21.5,Math.round(z*2)/2,x>24?PI/2:-PI/2])
+  openMode('room');findInStore(+id.slice(4))
  }else if(id.startsWith('set')&&mode==='map'){
   bundle(state,+id.slice(3));save()
  }else if(id.startsWith('add')||id.startsWith('sub')){
@@ -103,8 +128,8 @@ function storeAction(id){
  return true
 }
 function storeOverlay(){
- const shelf=mode==='shelf',stock=mode==='stock',map=mode==='map',wide=W>=595&&W>H*1.07
- const w=wide?756:416,h=wide?(shelf?396:414):map?673:shelf?557:587,end=panel(w,h)
+ const shelf=mode==='shelf',stock=mode==='stock',map=mode==='map',wide=W>=595&&W>H*1.07&&!(training&&map)
+ const w=wide?756:416,h=wide?(shelf?396:414):map?(training?390:673):shelf?557:587,end=panel(w,h)
  const cost=total(state.cart),num=count(state.cart),ix=shelfId,at=zone()==='toko'&&storeTarget()==='checkout'
  const label=map?'Toko Rakit PC':shelf?components[ix]+'  ·  '+groupName[ix]:stock?'Gudang':'Keranjang'
  glyph(map?'shop':shelf?components[ix]:stock?'box':'cart',30,30,25,gold)
@@ -121,7 +146,7 @@ function storeOverlay(){
  const top=wide?61:95
  if(map){
   const boxW=wide?350:384
-  text('Pilih rak tujuan',18,top+12,17,milk)
+  text(training?'Pilih rak tujuan   ·   1–5':'Pilih rak tujuan',18,top+12,17,training?gold:milk)
   for(let i=0;i<5;i++){
    const y=top+34+i*(wide?60:50),hh=wide?51:43
    button('find'+i,'',16,y,boxW,hh,coal)
@@ -132,6 +157,7 @@ function storeOverlay(){
    text('Rak 0'+(i+1),boxW-22,mid+1,14,muted,'right')
    glyph('next',boxW-4,mid,15,milk)
   }
+  if(training)return end()
   const x=wide?386:16,y=wide?top:388,b=w-x-16
   text('Paket rakitan',x+1,y+12,17,milk)
   text('5 komponen per set',x+b-1,y+12,14,muted,'right')
@@ -168,11 +194,20 @@ function storeOverlay(){
     text(state.stock[k]+' di gudang',x+14,y+81,14,aqua)
    }
    const right=x+cardW-12,u=right-(wide?212:172)
+   if(training){
+    button('add'+k,(t+1)+'   Pilih '+types[t],u,y+ch-53,right-u,42,gold)
+    continue
+   }
    button('sub'+k,'−',u,y+ch-53,55,42,deep,milk,state.cart[k]>0)
    text(state.cart[k],(u+right)/2,y+ch-31,19,milk,'center')
    button('add'+k,'+',right-55,y+ch-53,55,42,gold,deep,state.cart[k]<99)
   }
   const n=wide?236:188,yy=h-(wide?68:112)
+  if(training){
+   text('Pilih satu komponen untuk dibawa ke kasir.',18,yy+23,16,aqua,'left',wide?468:380)
+   button('map','Pilih rak lain',wide?504:16,wide?yy:yy+56,wide?n:384,wide?48:41,coal,milk)
+   return end()
+  }
   nav('cart','cart','Keranjang '+num,16,yy,n,48,aqua,deep)
   nav('find5','desk','Ke kasir',24+n,yy,n,48,gold,deep)
   button('map','Pilih rak lain',wide?504:16,wide?yy:yy+56,wide?n:384,wide?48:41,coal,milk)
@@ -198,11 +233,14 @@ function storeOverlay(){
    rect(x,y,b,176,'#0b202f',11)
    text(count(a)+' komponen',x+16,y+25,16,muted)
    text(rp(total(a)),x+16,y+67,26,milk)
-   text(stock?'Siap dipasang di meja rakit.':'Ubah jumlah di rak barang.',x+16,y+146,15,muted)
+   text(training?'Barang akan masuk ke gudang.':stock?'Siap dipasang di meja rakit.':'Ubah jumlah di rak barang.',x+16,y+146,15,muted)
   }
   const caption=stock?(wide?'Nilai barang di gudang':count(a)+' komponen   ·   Nilai '+rp(total(a))):cost>state.cash?'Kas kurang '+rp(cost-state.cash):'Sisa setelah bayar   '+rp(state.cash-cost)
   text(caption,x+(wide?16:1),y+(wide?104:0),16,!stock&&cost>state.cash?peach:aqua,'left',b-18)
-  if(stock){
+  if(training){
+   text('Pembelian latihan tidak mengubah simpanan.',x+b/2,h-94,15,muted,'center',b)
+   button('payShop','Bayar '+rp(cost)+(navigator.maxTouchPoints?'':'   ·   Enter'),x,h-63,b,47,gold,deep,at&&!!num&&cost<=state.cash)
+  }else if(stock){
    button('cart','Keranjang',x,h-118,b/2-4,46,coal,milk)
    button(zone()==='toko'?'map':'tostore',zone()==='toko'?'Pilih rak':'Jalan ke toko',x+b/2+4,h-118,b/2-4,46,gold)
    button('back','Tutup gudang',x,h-63,b,47,coal,milk)

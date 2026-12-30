@@ -11,7 +11,7 @@ function oval(x,y,z,w,h,d,color,a=0,b=0){
  const [X,Y,Z]=loc(x,y,z),r=.5*Math.max(w,h,d)
  if(Z+r<.06)return
  const m=focus/Math.max(.055,Z),rad=r*focus/Math.max(.055,Z-r)
- const mid=sw*.5+X*m,up=sh*.5-Y*m,rx=rad*(1+Math.abs(X)*m/focus),ry=rad*(1+Math.abs(Y)*m/focus)
+ const mid=sw*.5+lensX+X*m,up=sh*.5+lensY-Y*m,rx=rad*(1+Math.abs(X)*m/focus),ry=rad*(1+Math.abs(Y)*m/focus)
  const l=Math.max(0,Math.ceil(mid-rx)),right=Math.min(sw-1,Math.floor(mid+rx)),top=Math.max(0,Math.ceil(up-ry)),end=Math.min(sh-1,Math.floor(up+ry))
  if(l>right||top>end)return
  const k=cos(a+camera.yaw),s=sin(a+camera.yaw),u=cos(b),v=sin(b)
@@ -25,7 +25,7 @@ function oval(x,y,z,w,h,d,color,a=0,b=0){
  const dx=xx/focus,dy=yx/focus,dz=zx/focus,col=ramp(color)
  const Lx=(-.41*xx+.67*xy-.61*xz)/i,Ly=(-.41*yx+.67*yy-.61*yz)/j,Lz=(-.41*zx+.67*zy-.61*zz)/n
  for(let py=top;py<=end;py++){
-  const nx=(l-sw*.5)/focus,ny=(sh*.5-py)/focus
+  const nx=(l-sw*.5-lensX)/focus,ny=(sh*.5+lensY-py)/focus
   let R=xx*nx+xy*ny+xz,S=yx*nx+yy*ny+yz,T=zx*nx+zy*ny+zz,q=py*sw+l
   for(let px=l;px<=right;px++,R+=dx,S+=dy,T+=dz,q++){
    const dot=R*A+S*B+T*C,diff=dot*dot-den*(R*R+S*S+T*T)
@@ -37,7 +37,8 @@ function oval(x,y,z,w,h,d,color,a=0,b=0){
   }
  }
 }
-function person(x,z,id,a=0,motion=0,sitting=false,staffId=-1,offer=0,gamepad=false,rider=false){
+// Lightweight legacy drawing for software Canvas only.
+function legacyPerson(x,z,id,a=0,motion=0,sitting=false,staffId=-1,offer=0,gamepad=false,rider=false){
  if(!visible(x,.95,z,studio&&Math.abs(x)<6&&z<12?4.1:1.2))return
  const near=Math.hypot(x-camera.x,z-camera.z),detail=near<(lowSpec?4.9:7.6),far=near>12
  const co=cos(a),si=sin(a),f=staffId===0||staffId<0&&id%2===1,staffer=staffId>=0
@@ -46,7 +47,7 @@ function person(x,z,id,a=0,motion=0,sitting=false,staffId=-1,offer=0,gamepad=fal
  const skin=['#df9568','#edb98e','#ae6c47','#d99369','#cb8357'][id%5]
  const hair=['#2b2024','#422921','#201e29','#312229'][id%4],shirt=staffer?staffId===2?'#4252a1':TEAL:school?'#fff8ed':shirts[id%8]
  const pants=school?'#28578c':'#293747',sit=Number(sitting)
- const dy=(rider?.49:0)-.327*sit+Math.abs(motion)*.047+sin(time*2.23+id)*.005-(f?.046:0)
+ const dy=(rider?.49:0)-.259*sit+Math.abs(motion)*.047+sin(time*2.23+id)*.005-(f?.046*(1-sit):0)
  const part=(u,y,v,w,h,d,c,b=0)=>oval(x+u*co-v*si,y+dy,z+u*si+v*co,w,h,d,c,a,b)
  const limb=(u,y,v,Y,V,r,c)=>part(u,(y+Y)*.5,(v+V)*.5,r,Math.hypot(y-Y,v-V)+r*.81,r,c,Math.atan2(V-v,Y-y))
  const indoors=studio&&zone(x,z)==='warnet'
@@ -54,12 +55,12 @@ function person(x,z,id,a=0,motion=0,sitting=false,staffId=-1,offer=0,gamepad=fal
  else if(near<13&&sit<.5)oval(x,.007,z,.73,.013,.443,zone(x,z)==='warnet'?'#181528':'#a38a6c',a)
  for(const n of [-1,1]){
   const stride=n*motion,lift=Math.max(0,stride)*.109
-  const foot=.29*stride-.349*sit,ankle=.12+.337*sit+lift+(f?.045:0),knee=.494+.308*sit+.52*lift,kz=.46*foot-.125*Math.abs(motion)-.227*sit
+  const foot=.29*stride-.349*sit,ankle=.12+.269*sit+lift+(f?.045*(1-sit):0),knee=.494+.386*sit+.52*lift,kz=.46*foot-.125*Math.abs(motion)-.227*sit
   if(indoors){
    const u=n*.109,v=foot-.075
    studio.contact(x+u*co-v*si,.018,z+u*si+v*co,.365,.56,.71*(1.-.74*sit-4*lift),a)
   }
-  limb(n*.107,.849,0,knee,kz,.183,pants)
+  limb(n*.107,.849+.054*sit,0,knee,kz,.183,pants)
   limb(n*.107,knee,kz,ankle,foot,.145,pants)
   part(n*.109,ankle-.04,foot-.072,.167,.133,.301,'#293140',.035*stride)
   if(detail)part(n*.109,ankle-.095,foot-.075,.175,.05,.31,'#e8e3d7')
@@ -76,12 +77,12 @@ function person(x,z,id,a=0,motion=0,sitting=false,staffId=-1,offer=0,gamepad=fal
    part(-.35,1.164,-.524,.048,.102,.04,skin,.28)
    for(let i=0;i<3;i++)part(-.269+i*.033,1.14,-.506,.038,.082,.061,skin)
   }else{
-   const vz=-.065-stride*.268-(gamepad?.31:.437)*sit,hy=.79+Math.abs(stride)*.09+(gamepad?.5:.416)*sit+.018*sit*sin(time*16+id+n*1.4)
+   const vz=-.065-stride*.268-(gamepad?.31:.493)*sit,hy=.79+Math.abs(stride)*.09+(gamepad?.5:.384)*sit+.008*sit*sin(time*16+id+n*1.4)
    limb(n*.24,1.064,elbow,hy,vz,.105,skin)
    part(n*(.24-(gamepad?.11:.016)*sit),hy-.027,vz-.045,.107,.145-.064*sit,.109+.05*sit,skin)
   }
  }
- part(0,.878,0,.398,.27,.306,pants)
+ part(0,.878+.053*sit,0,.398,.27,.306,pants)
  part(0,1.119,0,f?.39:.435,.655,.299,shirt,-.08*sit)
  part(0,1.289,-.018*sit,.529,.258,.288,shirt)
  part(0,.953,0,.415,.233,.31,shirt)
@@ -103,7 +104,7 @@ function person(x,z,id,a=0,motion=0,sitting=false,staffId=-1,offer=0,gamepad=fal
   part(.126,1.218,jacket?-.163:-.128,.091,.055,.024,'#fcf4dc')
   part(.126,1.221,jacket?-.175:-.14,.063,.019,.012,staffer?RED:TEAL)
   if(school)for(const n of [-1,1])part(.062*n,1.346,-.143,.103,.075,.024,'#dfebef',-.55)
-  if(school){limb(0,1.338,-.141,1.085,-.164,.051,'#203a66');part(0,1.101,.161,.434,.462,.181,'#3c596d')}
+  if(school){limb(0,1.338,-.141,1.085,-.164,.051,'#203a66');if(!sit)part(0,1.101,.161,.434,.462,.181,'#3c596d')}
  }
  if(gamepad&&sit>.7){
   if(detail)controller(x+.395*si,1.271+dy,z-.395*co,id%2,.77)

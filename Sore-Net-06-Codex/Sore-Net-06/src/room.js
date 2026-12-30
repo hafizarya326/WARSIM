@@ -8,10 +8,13 @@ function initArt(){
  art.clean=label('BERSIHKAN',RED,CREAM,320,100)
  art.empty=label('SIAP',TEAL,CREAM)
  neonArt()
+ furnishingArt();interiorArt()
 }
 const shirts=['#f27140','#39a7ac','#5886ce','#ecb638','#4d9491','#d66670','#6091b6','#e9a142']
 let staticShot=null,lastView=null,idleFrames=4,movingQuality=false
 function renderWorld(s){
+ if(inLab())return
+ beginCrowd(s)
  const night=period(s).night
  const previous=lastView,stepView=[camera.x,camera.z,camera.yaw,camera.tilt]
  const changing=!previous||stepView.some((v,i)=>v!==previous[i])
@@ -21,10 +24,15 @@ function renderWorld(s){
  lastView=stepView
  const useMotionResolution=(!studio||studio.softGPU)&&mode!=='ps'&&W*H>395000&&idleFrames<4
  if(useMotionResolution!==movingQuality){movingQuality=useMotionResolution;worldSize()}
- const here=zone(),out=here==="kota",cafe=here==="warnet"||out&&camera.z<23&&camera.x<10,store=here==="toko"||out&&camera.z<23&&camera.x>14
+ if(mode==='ps')psCamera()
+ else frameLens()
+ const here=zone(),out=here==='kota'
  sx=sin(camera.yaw);cx=cos(camera.yaw);sp=sin(camera.tilt);cp=cos(camera.tilt)
- const town=mode!=='ps'&&(out||camera.z>7||camera.z>3&&visible(here==='toko'?24:0,1.5,12,2.2))
- const key=[sw,sh,camera.x,camera.y,camera.z,camera.yaw,camera.tilt,night,town].join(',')
+ const portal=x=>out&&camera.z>=12&&camera.z<23&&Math.abs(camera.x-x)<10&&visible(x,1.5,12,2.2)
+ const cafe=here==='warnet'||portal(0),store=here==='toko'||portal(24)
+ // Only the open door can reveal the outside world from a closed room.
+ const town=mode!=='ps'&&(out||camera.z>3&&visible(here==='toko'?24:0,1.5,12,2.2))
+ const key=[sw,sh,lensX,lensY,focus,camera.x,camera.y,camera.z,camera.yaw,camera.tilt,night,town].join(',')
  if(staticShot&&staticShot.key===key){
   const t=camera
   sx=sin(t.yaw);cx=cos(t.yaw);sp=sin(t.tilt);cp=cos(t.tilt)
@@ -50,16 +58,9 @@ function renderWorld(s){
  for(let i=0;i<6;i++)station(s,i)
  queueActors(s)
  regulars(s)
- if(s.hired[0])person(-1.91,-.851,1,.91*PI,0,false,0)
- if(s.hired[1]){
-  const i=dirty(s)
-  if(i<0)person(3.27,1.32,0,-1.35,0,false,1)
-  else {
-   const [x,z]=seats[i]
-   walk(0,[[3.27,1.32],[0,2.12],[Math.sign(x)*1.24,z-1.9],[x,z-1.862]],s.janitor/4,1)
-  }
- }
- if(time<passEnd&&changeBills.length){
+ serveStaff(s)
+ if(time<passEnd&&changeBills.length&&studio)cashierHand(1-(passEnd-time)/.78)
+ else if(time<passEnd&&changeBills.length){
   const progress=1-(passEnd-time)/.78,offset=sin(progress*PI)
   const z=-.65+offset*1.24
   oval(.299,1.107,z-.36,.157,.155,.779,'#eab384')
@@ -75,6 +76,7 @@ function renderWorld(s){
  }
  }
  }
+ renderCrowd(s)
  if(studio)studio.render(s,cafe)
  else view.putImageData(frame,0,0)
 }

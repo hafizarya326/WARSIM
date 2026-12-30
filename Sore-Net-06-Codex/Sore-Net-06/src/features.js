@@ -52,20 +52,20 @@ function nav(id,icon,caption,x,y,w,h,bg=coal,fg=milk){
 }
 function topBar(small,short,phone,messy){
  const now=period(state),pad=short?9:small?11:18,area=zone(),compact=W<950,thin=short||small
- const w=small?Math.min(218,W-2*pad-132):thin?212:256,h=thin?66:91
+ const w=small?Math.min(218,W-2*pad-132):thin?212:244,h=thin?66:74
  const x=pad,y=pad
  const right=W-pad
  const empty=state.pcs.filter(ready).length
  plate(x,y,w,h)
  glyph('cash',x+22,y+(thin?19:24),thin?19:22,gold)
- text(rp(state.cash),x+39,y+(thin?20:25),thin?20:25,milk,'left',w-(w>=204?106:49))
+ text(rp(state.cash),x+39,y+(thin?20:23),thin?20:22,milk,'left',w-(w>=204?106:49))
  if(w>=204){
   rect(x+w-66,y+(thin?7:11),55,26,'#423745',9)
   glyph('star',x+w-51,y+(thin?20:24),14,gold)
   text(state.rep,x+w-15,y+(thin?21:25),14,gold,'right',25)
  }
- const a=y+(thin?47:65)
- if(!thin)rect(x+15,a-19,w-30,1,'#99b8cd42')
+ const a=y+(thin?47:55)
+ if(!thin)rect(x+15,a-14,w-30,1,'#99b8cd42')
  glyph('pc',x+21,a,16,aqua)
  text(empty+(w<185?' siap':' PC siap'),x+35,a+1,thin?13:14,aqua)
  text(messy+' kotor',x+w*(thin?.58:.47),a+1,thin?13:14,messy?peach:muted)
@@ -119,8 +119,9 @@ function topBar(small,short,phone,messy){
 function bottomBar(phone,short,action,cap,desc,on,o){
  const narrow=W<620,keys=!phone&&!short,margin=phone?115:12
  const w=narrow?Math.min(W-margin-10,348):Math.min(W-(phone?222:32),576)
- const h=narrow?(short?80:104):short?68:84
- const x=narrow?(W-w+margin-10)/2:(W-w)/2,y=H-h-(keys?56:short?10:phone?33:16)
+ const h=narrow?(short?80:96):short?62:68
+ const help=time<10&&!training
+ const x=narrow?(W-w+margin-10)/2:(W-w)/2,y=H-h-(help&&keys?56:short?10:phone&&help?33:16)
  const hot=action==='home'?'R':action==='walkto'?'M':action==='service'?'L':'E'
  const wait=state.clockOn?'  ·  '+Math.ceil(state.patience)+' dtk':''
  const caption=o?o.who+(o.regular?' ★':'')+'  ·  '+o.item:desc
@@ -144,7 +145,7 @@ function bottomBar(phone,short,action,cap,desc,on,o){
  const key=on&&!phone
  if(key){rect(bx+10,by+bh/2-13,26,26,deep,7);text(hot,bx+23,by+bh/2+1,15,gold,'center')}
  text(cap,bx+bw/2+(key?16:0),by+bh/2+1,phone?16:17,on?deep:muted,'center',bw-(key?49:16))
- if(keys){
+ if(keys&&help){
   const list=[['WASD','Jalan',98],['Seret','Lihat',106],['M','Toko',71],['P','PS Lounge',95],['R','Kasir',73],['Esc','Jeda',81]]
   let u=W/2-262
   plate(u-12,H-44,548,34,10)
@@ -161,7 +162,7 @@ function bottomBar(phone,short,action,cap,desc,on,o){
   dot(sx,sy,r+2,'#e2fff185');dot(sx,sy,r,'#15152fa6')
   for(let i=0;i<4;i++)dot(sx+cos(i*PI/2)*(r-7),sy+sin(i*PI/2)*(r-7),2,'#ffffffbb')
   dot(sx+(stick?.x||0)*27,sy+(stick?.y||0)*27,19,milk)
-  if(!short){g.shadowColor='#051426';g.shadowBlur=4;text('Geser layar untuk melihat',x+w/2,H-16,12,milk,'center',w-4);g.shadowBlur=0}
+  if(!short&&help){g.shadowColor='#051426';g.shadowBlur=4;text('Geser layar untuk melihat',x+w/2,H-16,12,milk,'center',w-4);g.shadowBlur=0}
  }
 }
 function portraitIcon(i,x,y){

@@ -1,8 +1,8 @@
-// Same case layout on the 3D mesh and the zoomed inspection surface.
+// Cached facade for distant towers and the lightweight room renderer.
 const slots=[[51,39,112,101],[175,39,93,101],[28,151,245,79],[177,243,97,50],[29,243,135,50]]
 const rigCache=new Map()
 let rigIndex=0,slotIndex=0,rigTime=0,rigNote='',testTime=-8
-function paintTower(c,p,t,selected=-1){
+function paintTower(c,p,t,selected=-1,paneHeight=0){
  const m=equipment(p),tier=m.tier,running=!p.fault&&!m.missing
  const chrome=['#baad96','#7993ab','#535370'][tier],ink='#0a1725'
  const rgb=offset=>!running?'#52616c':tier===0?'#f7bf67':'hsl('+((t*54+offset+153)%360)+',91%,71%)'
@@ -11,14 +11,25 @@ function paintTower(c,p,t,selected=-1){
  const print=(s,x,y,f,size=12)=>{c.font='bold '+size+'px Arial, sans-serif';c.fillStyle=f;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)}
  function fan(x,y,size,o){
   c.save();c.translate(x,y)
+  if(paneHeight){
+   c.scale(1,.424*316/(388*paneHeight))
+   circle(0,0,size+4,'#070c17')
+  }
   circle(0,0,size,'#101725')
   circle(0,0,size-1,rgb(o))
   circle(0,0,size-4,'#18283d')
   c.rotate(running?t*5+o:.9)
   for(let k=0;k<7;k++){
    c.rotate(PI*2/7)
-   c.fillStyle=k%2?'#567287':'#91afc9'
+   c.fillStyle=paneHeight?(k%2?'#475977':'#283b59'):k%2?'#567287':'#91afc9'
    c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-size*.42,-size*.64,0,-size*.81);c.quadraticCurveTo(size*.63,-size*.71,0,0);c.fill()
+  }
+  if(paneHeight){
+   for(let k=0;k<12;k++){
+    c.rotate(PI/6)
+    circle(0,size-2,1.3,'#ffffffbd')
+   }
+   circle(0,0,size*.285,rgb(o))
   }
   circle(0,0,size*.237,'#263b55');circle(0,0,size*.098,rgb(o));c.restore()
  }
@@ -66,18 +77,32 @@ function paintTower(c,p,t,selected=-1){
    if(j<3){r(x+4,y+4,39,19,sel?'#ffce62':'#0d1c2d',4);print(components[j],x+24,y+14,sel?ink:'#e5edee',11)}
   }
  }
+ if(paneHeight){
+  for(let j=0;j<4;j++){
+   c.beginPath();c.moveTo(291+j*2,72);c.bezierCurveTo(252+j*4,146,328+j*4,246,230+j*4,238)
+   c.lineWidth=3;c.strokeStyle=j%2?'#0b1020':'#3b415a';c.stroke()
+  }
+  for(let i=0;i<42;i++)circle(11+(127*i)%363,20+(71*i)%278,i%3?.52:1,'#ffffff65')
+  return
+ }
  const grad=c.createLinearGradient(18,20,284,298)
  grad.addColorStop(0,'#a7feff0c');grad.addColorStop(.38,'#8edaff1a');grad.addColorStop(.39,'#ffffff2e');grad.addColorStop(.51,'#ffffff20');grad.addColorStop(.52,'#9fe8ff0d');grad.addColorStop(1,'#76ffff26')
  r(10,13,287,292,grad,4)
  for(const x of [17,289])for(const y of [22,296]){circle(x,y,4,'#112438');circle(x-1,y-1,1.6,'#ddeaf1')}
 }
 function hardwareArt(){
- art.vent=types.map((name,i)=>tex(108,168,(c,w,h)=>{
-  c.fillStyle=['#937650','#3d4d5e','#282139'][i];c.fillRect(0,0,w,h)
+ chassisArt()
+ art.vent=types.map((name,i)=>tex(216,336,(c,w,h)=>{
+  c.scale(2,2)
+  fill(c,0,0,108,168,tint(c,0,0,108,120,['#141828','#3e4859','#151728']))
+  for(let j=0;j<134;j++)fill(c,0,j*1.28,108,.34,'#ffffff12')
+  for(const x of [10,99])for(const y of [7,161])disc(c,x,y,1.8,'#8191a6')
   c.fillStyle=stockColors[i];c.fillRect(5,0,4,h)
-  c.font='bold 16px Arial';c.fillText(name.toUpperCase(),19,45)
+  c.font='bold 12px Arial';c.fillText(name.toUpperCase(),19,45)
+  fill(c,19,51,28,1.8,stockColors[i])
+  stamp(c,'S / N     •     0'+(i+1),19,141,6,'#bebfda')
   c.fillStyle='#102433'
-  for(let j=0;j<14;j++)c.fillRect(23,75+5*j,69,3)
+  for(let j=0;j<12;j++)fill(c,18,70+5*j,76,3,inked,1)
  }))
  art.off=label('OFF','#0a1620','#6a8890')
  art.startup=Array.from({length:12},(_,i)=>tex(288,170,(c,w,h)=>{
@@ -91,99 +116,26 @@ function hardwareArt(){
 function cabinet(x,z,pc,i){
  const tier=equipment(pc).tier,caseColor=['#ddc196','#879aad','#37344e'][tier],h=.582+.061*tier
  const u=x+.712,v=.798+h/2
- box(u,v,z+.07,.454,h,.493,caseColor)
+ if(studio&&Math.hypot(camera.x-u,camera.z-z)<(lowSpec?1.86:3.67)){
+  if(visible(u,v,z,.6))chassis(pc,u,v,z+.016,h*.97)
+  return
+ }
+ const dist=Math.hypot(camera.x-u,camera.z-z),w=h*.861,d=h*.415
+ const front=z+.016-d/2
+ roundBox(u,v,z+.016,w,h*.966,d,studio?tier?'#41455b':'#bbb6aa':caseColor,.017,0,0,.52,finish.alloy)
  if(!visible(u,v,z,.55))return
- const dist=Math.hypot(camera.x-u,camera.z-z)
- const key=pc.parts.join(',')+pc.fault+':'+(dist>5?'far':Math.floor(time*(lowSpec?5:10)))
- if(!rigCache.has(i)||rigCache.get(i).key!==key){
-  const scale=dist>5?.25:.5
-  const face=tex(Math.floor(388*scale),Math.floor(316*scale),c=>{c.scale(scale,scale);paintTower(c,pc,time)})
-  face.key=pc;rigCache.set(i,{key,face})
- }
- const f=rigCache.get(i).face
- sign(u,v,z-.18,.443,h-.024,f)
- sign(u+.229,v,z+.07,.468,h-.024,art.vent[tier],PI/2)
- sign(u-.229,v,z+.07,.468,h-.024,art.vent[tier],-PI/2)
-}
-function seePC(i){
- if(!state.pcs[i])return
- rigIndex=i;slotIndex=0;rigNote='';testTime=-8;rigTime=0
- openMode('inspect');drawHud()
-}
-function rigAction(id){
- if(id.startsWith('inspect')){seePC(+id.slice(7));return true}
- if(mode!=='inspect')return false
- const i=rigIndex,j=slotIndex,p=state.pcs[i],old=p.parts[j]
- if(id==='prevPC'||id==='nextPC'){seePC((i+state.pcs.length+(id==='prevPC'?-1:1))%state.pcs.length);return true}
- if(id.startsWith('component')){slotIndex=+id.slice(9);rigNote='';return true}
- if(id==='polish'){
-  if(polish(state,i,j)){rigNote=components[j]+' bersih.';fx('repair')}
- }else if(id==='remove'||id.startsWith('swap')){
-  const t=id==='remove'?-1:+id.slice(4)
-  if(swapPart(state,i,j,t)){
-   rigNote=t<0?components[j]+' dikembalikan ke gudang.':old<0?'Terpasang.':'Terpasang. Barang lama masuk gudang.'
-   if(ready(p))testTime=rigTime
-   fx('repair')
+ if(tier===0){
+  sign(u-.085*h,v+.076*h,front-.003,.475*h,.42*h,art.topMesh)
+  sign(u-.106*h,v-.24*h,front-.003,.369*h,.083*h,art.caseMark[0])
+ }else{
+  const key=pc.parts.join(',')+pc.fault+':'+(dist>5?'far':Math.floor(time*(lowSpec?5:9)))
+  if(rigCache.get(i)?.key!==key){
+   const scale=dist>5?.25:.5
+   const face=tex(Math.floor(388*scale),Math.floor(316*scale),c=>{c.scale(scale,scale);paintTower(c,pc,time,-1,h-.055)})
+   face.finish=finish.glass;face.key=pc;rigCache.set(i,{key,face})
   }
- }else if(id==='power'&&ready(p)){
-  testTime=rigTime;p.power=4.2
-  rigNote=equipment(p).weak?'PSU kurang daya. Ganti sebelum disewakan.':'Tes nyala berjalan.';fx(equipment(p).weak?'fault':'repair')
- }else return false
- save();return true
-}
-function inspectOverlay(){
- const i=rigIndex,p=state.pcs[i],m=equipment(p),j=slotIndex,t=p.parts[j],free=p.id===-1
- const wide=W>H*1.08,w=wide?832:425,h=wide?462:821,end=panel(w,h)
- button('prevPC','‹',15,12,43,40,coal,milk)
- text(pcno(i)+'   ·   '+(m.missing?'Belum lengkap':types[m.tier]),wide?201:181,33,19,milk,'center',218)
- button('nextPC','›',wide?360:310,12,43,40,coal,milk)
- button('back','×',w-55,12,40,40,coal,milk)
- const x=18,y=64
- g.save();g.translate(x,y);paintTower(g,p,rigTime,slotIndex);g.restore()
- slots.forEach(([u,v,a,b],k)=>hit('component'+k,x+u,y+v,a,b))
- const cx=wide?426:18,cy=wide?62:426,len=389
- const test=rigTime-testTime
- const summary=m.limited?'Mode hemat · Pasang PSU lebih kuat':m.missing?'Lengkapi komponen untuk menyalakan PC':m.draw+' W  /  PSU '+m.watts+' W     ·     '+(m.weak?'Daya kurang':rp(m.rate)+'/jam')
- const sy=wide?421:401
- rect(20,sy-18,384,36,'#0a1e2b',10)
- glyph('bolt',40,sy,19,m.weak?peach:aqua)
- text(summary,60,sy+1,15,m.weak?peach:aqua,'left',332)
- if(test>=0&&test<4.2&&!m.missing){
-  rect(22,sy+14,380,4,coal,2);rect(22,sy+14,380*test/4.2,4,m.weak?peach:aqua,2)
+  sign(u,v,front-.003,w-.032,h*.873,rigCache.get(i).face)
  }
- if(wide){
-  glyph('pc',cx+10,32,20,aqua)
-  text('Inspeksi komponen',cx+30,33,17,aqua)
- }
- const hue=stockColors[t]||muted
- glyph(components[j],cx+12,cy+18,23,hue)
- text(components[j]+'  ·  '+(t<0?'Slot kosong':hardware[j][t][0]),cx+33,cy+19,20,milk,'left',257)
- if(t>=0){
-  rect(cx+293,cy+5,96,27,hue,8);text(types[t],cx+341,cy+19,14,deep,'center')
-  text(features[j][t],cx+2,cy+49,15,muted,'left',181)
-  const dust=clamp(p.dust[j],0,100)
-  text('Debu '+dust+'%',cx+196,cy+49,14,muted,'left',86)
-  rect(cx+283,cy+45,105,7,coal,4)
-  if(dust)rect(cx+283,cy+45,105*dust/100,7,dust>69?peach:gold,4)
- }else text('Pasang komponen dari gudang.',cx+1,cy+49,15,muted)
- const label=!free?p.left?'Sedang disewa. Tunggu sesi selesai.':'Bersihkan meja dahulu.':!canRemove(state,i)?'Sisakan satu PC lengkap. Komponen bisa diganti.':rigNote||'Ketuk komponen di dalam casing untuk memeriksanya.'
- text(label,cx+2,cy+79,15,!free?gold:rigNote?aqua:milk,'left',len-4)
- button('polish','Bersihkan',cx,cy+99,188,44,aqua,deep,free&&t!==-1)
- button('remove','Lepas',cx+198,cy+99,191,44,peach,deep,free&&t!==-1&&canRemove(state,i))
- text('Ganti dari gudang',cx+2,cy+168,16,milk)
- text('Stok',cx+218,cy+168,14,muted,'center')
- for(let k=0;k<3;k++){
-  const qty=state.stock[j*3+k],b=cy+186+47*k,can=free&&t!==k&&qty>0
-  const action=t===k?'Terpasang':t===-1?'Pasang':k>t?'Upgrade':'Ganti'
-  const ink=stockColors[k]
-  button('swap'+k,'',cx,b,len,40,coal,milk,can)
-  rect(cx+10,b+8,4,24,ink,2)
-  text(hardware[j][k][0],cx+26,b+21,16,milk)
-  text(qty+' unit',cx+218,b+21,15,qty?milk:muted,'center')
-  if(can)rect(cx+274,b+5,109,30,ink,8)
-  text(action,cx+328,b+21,15,can?deep:t===k?ink:muted,'center')
- }
- button('power',test<4.2?'Boot '+Math.round(100*test/4.2)+'%':'Tes nyala',cx,cy+333,188,46,gold,deep,free&&!m.missing&&test>=4.2)
- nav('stock','box','Gudang',cx+198,cy+333,191,46,coal,aqua)
- end()
+ if(studio&&dist<5)ground(u,z+.016,w-.045,d-.035,art.topMesh,v+h*.484)
+ for(const n of [-1,1])sign(u+n*(w/2+.003),v,z+.016,d-.025,h-.05,art.vent[tier],n*PI/2)
 }

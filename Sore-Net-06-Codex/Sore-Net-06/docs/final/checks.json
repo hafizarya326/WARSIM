@@ -1,0 +1,30 @@
+{
+  "browser": "159.0.8154.113",
+  "complete": true,
+  "errors": [],
+  "requests": [],
+  "steps": [
+    "Pemuatan lima tahap dan batas input menu",
+    "Pengaturan, penerapan skala, batal, muat ulang dan Auto Detect",
+    "Tutorial kasir, hentikan dan lanjutkan rute, rak VGA, pembayaran dan gudang tanpa menulis simpanan",
+    "Enam pecahan, kembalian berlebih, kurang, tepat dan Enter ganda",
+    "Cadangan JSON, tolak data rusak, saldo nol, konfirmasi dan pemulihan",
+    "Tab tersembunyi, kembali ke jeda, tutorial terpisah dan lanjutkan",
+    "Konfirmasi permainan baru dan HUD setelah petunjuk memudar",
+    "Potret, lanskap, sentuh dan rotasi saat pembayaran",
+    "Tutorial sentuh sampai pembelian dengan simpanan aktif, lanjutkan dengan kas dan stok semula",
+    "Galeri offline, 18 foto, tombol panah dan lebar potret",
+    "Tanpa penyimpanan lokal dan WebGL, Canvas tetap bisa menerima satu pembayaran dan melanjutkan sesi"
+  ],
+  "loading": [
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1
+  ],
+  "visibility": [
+    "hidden",
+    "visible"
+  ]
+}

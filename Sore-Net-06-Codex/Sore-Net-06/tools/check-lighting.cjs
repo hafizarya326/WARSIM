@@ -28,6 +28,7 @@ async function check(){
    }
   },previous)
   await p.goto(url('Sore-Net-07.html'))
+  await p.locator('#title button.primary').click()
   const restored=await save()
   for(const k of ['v','cash','served','earned','own','stock','cart','hired','visits'])assert.deepEqual(restored[k],previous[k])
   console.log('OK simpanan v0.6, kas dan transaksi')
@@ -43,20 +44,25 @@ async function check(){
   assert.equal(await p.evaluate(()=>hd.getContext('webgl2').getError()),0)
   console.log('OK perjalanan otomatis ke toko')
   await p.reload()
+  await p.locator('#title button.primary').click()
   await p.evaluate(()=>hd.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
   await p.waitForFunction(()=>world.style.display==='block'&&hd.style.display==='none')
   await key('p');await key('Escape');await key('r')
   assert.equal((await save()).cash,25000)
   console.log('OK fallback Canvas setelah kehilangan konteks WebGL')
-  await p.goto(url('docs/lighting/index.html'))
-  for(const b of await p.locator('[data-shot]').all()){
-   await b.click()
-   await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())))
-   await p.locator('#right').click()
-   assert.equal(await p.locator('input').inputValue(),'0')
+  for(const [folder,count] of [['lighting',4],['materials',7]]){
+   await p.goto(url('docs/'+folder+'/index.html'))
+   const buttons=await p.locator('[data-shot]').all()
+   assert.equal(buttons.length,count)
+   for(const b of buttons){
+    await b.click()
+    await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())))
+    await p.locator('#right').click()
+    assert.equal(await p.locator('input').inputValue(),'0')
+   }
   }
   assert.deepEqual(errors,[])
-  console.log('OK empat pasang gambar offline')
+  console.log('OK pembanding offline Phase 01 dan Phase 02')
  }finally{await browser.close()}
 }
 check().catch(e=>{console.error(e);process.exitCode=1})

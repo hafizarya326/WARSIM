@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sore.net · Tur interior</title>
+<style>
+@font-face{font-family:Sore;src:url('../../fonts/400Regular.woff')}
+@font-face{font-family:Sore;src:url('../../fonts/700Bold.woff');font-weight:bold}
+*{box-sizing:border-box}
+body{margin:0;background:#10111b;color:#faf6ee;font:16px Sore,sans-serif}
+main{max-width:1460px;margin:auto;padding:clamp(14px,2.3vw,32px)}
+h1{margin:2px 0 0;font-size:clamp(23px,2.8vw,34px);letter-spacing:-.04em}
+h2{font-size:21px;margin:0}
+header,.controls,footer,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+small{font-weight:bold;letter-spacing:.14em;color:#ffbf78}
+nav{margin:18px 0 14px}
+button,a{font:700 14px Sore,sans-serif;color:#d9e3ff;cursor:pointer}
+button{border:1px solid #414257;background:#212437;padding:9px 13px;border-radius:10px}
+button[aria-current=true],button[aria-pressed=true]{color:#181625;background:#ffbf78;border-color:#ffbf78}
+button:hover{border-color:#ffdda5}
+:focus-visible{outline:3px solid #7fedff;outline-offset:2px}
+figure{margin:0;background:#181a2a;border-radius:14px;overflow:hidden}
+img{display:block;width:100%;aspect-ratio:1366/768;object-fit:contain}
+figcaption{padding:18px}
+p{color:#bac8db;margin:6px 0 0;font-size:15px;line-height:1.5}
+footer{margin-top:16px}
+a{color:#9bdff8}
+#open{display:block;margin-left:auto}
+@media(max-width:800px){
+nav{overflow-x:auto;flex-wrap:nowrap;padding:6px 0;scrollbar-width:thin}
+nav button{white-space:nowrap}
+}
+</style>
+<main>
+<header>
+<div><small>SORE.NET &nbsp; / &nbsp; PHASE 03</small><h1>Premium Gaming Cafe</h1></div>
+<div class="controls">
+<button id="prev" aria-label="Sudut sebelumnya">←</button>
+<button id="next" aria-label="Sudut berikutnya">→</button>
+<button id="before" aria-pressed="false">Lihat Phase 02</button>
+</div>
+</header>
+<nav aria-label="Sudut kamera"></nav>
+<figure>
+<img alt="" id="view">
+<figcaption aria-live="polite"><h2 id="title"></h2><p id="description"></p></figcaption>
+</figure>
+<footer>
+<a href="../PHASE_03_INTERIOR_REPORT.md">Laporan Phase 03</a>
+<a href="interior-bench.json">Data benchmark</a>
+<a href="../../Sore-Net-07.html">Mainkan Sore.net</a>
+<a id="open">Buka foto asli ↗</a>
+</footer>
+</main>
+<script>
+const shots=[
+ ['kasir-13','Kasir','Tampilan awal dengan HUD, nomor transaksi, PC, tarif dan enam pecahan uang.',true],
+ ['depan-17','Konter','Meja walnut melengkung dan logo bercahaya dilihat dari sisi pengunjung.'],
+ ['pos-16','Billing','Dudukan layar, struk, laci dan periferal dari sisi operator.'],
+ ['bar-17','Bar','Rak snack, kopi dan minuman dingin di bawah papan tarif digital.'],
+ ['tunggu-17','Ruang tunggu','Poster Jalur Senja dan Orbit Timur di atas sepasang bean bag.'],
+ ['gaming-17','Mabar','Dua PC bersebelahan menampilkan balapan dan permainan platform.'],
+ ['pc-16','Meja PC','Headset, deskmat dan casing dilihat dari sisi kursi.',true],
+ ['lewat-17','Kabel','Lengan monitor, lampu belakang, panel peredam dan jalur kabel.'],
+ ['ruang-13','Siang','Area PC dari sisi kasir saat jam pulang sekolah.',true],
+ ['lorong-17','Sore','Bayangan kisi jendela melintasi lorong utama.',true],
+ ['senja-17','Pintu','Kasir dan dinding belakang dari arah pintu utama.'],
+ ['plafon-17','Plafon','Kisi walnut, lampu tanam dan pencahayaan tersembunyi.'],
+ ['sofa-19','Konsol','Jalur di antara sofa dan kabinet konsol.'],
+ ['lorong-21','Malam','Lampu meja dan cahaya layar setelah gelap.',true]
+]
+const el=id=>document.getElementById(id)
+let index=0
+const tabs=shots.map((shot,i)=>{
+ const b=document.createElement('button')
+ b.textContent=shot[1];b.dataset.shot=shot[0]
+ b.onclick=()=>show(i)
+ document.querySelector('nav').append(b)
+ return b
+})
+function show(i,prior=false){
+ index=(i+shots.length)%shots.length
+ const [file,name,info,pair]=shots[index]
+ const hour=file.split('-')[1]
+ const src=(prior?'../materials/after-':'interior-')+file+'.jpg'
+ el('before').hidden=!pair
+ el('before').textContent=prior?'Kembali ke Phase 03':'Lihat Phase 02'
+ el('before').setAttribute('aria-pressed',String(prior))
+ el('title').textContent=name+' · '+hour+'.00 · Phase '+(prior?'02':'03')
+ el('description').textContent=prior?'Checkpoint material dengan posisi kamera dan jam yang sama.':info
+ el('view').alt=el('title').textContent
+ el('view').src=el('open').href=src
+ tabs.forEach((b,j)=>b.setAttribute('aria-current',String(j===index)))
+ if(innerWidth<=800)tabs[index].scrollIntoView({block:'nearest',inline:'nearest'})
+}
+el('before').onclick=()=>show(index,el('before').getAttribute('aria-pressed')==='false')
+el('prev').onclick=()=>show(index-1)
+el('next').onclick=()=>show(index+1)
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight')show(index+1)
+ if(e.key==='ArrowLeft')show(index-1)
+})
+show(0)
+</script>
+</html>

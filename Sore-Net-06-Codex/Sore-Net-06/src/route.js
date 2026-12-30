@@ -1,20 +1,21 @@
-// A half metre grid over the same collision map used for manual travel.
+// Quarter-metre samples fit the cross aisles behind the gaming chairs.
 let guide=null
-function directions(x,z){
- const qx=Math.round(camera.x*2),qz=Math.round(camera.z*2)
- const hash=(a,b)=>a+24+(b+6)*96,from=hash(qx,qz)
+function directions(x,z,fromX=camera.x,fromZ=camera.z){
+ const cells=4,step=1/cells
+ const qx=Math.round(fromX*cells),qz=Math.round(fromZ*cells)
+ const hash=(a,b)=>a+48+(b+12)*192,from=hash(qx,qz)
  const seen=new Map([[from,null]]),q=[[qx,qz]]
  for(let i=0;i<q.length;i++){
   const [a,b]=q[i]
-  if(Math.hypot(a/2-x,b/2-z)<.39){
+  if(Math.hypot(a*step-x,b*step-z)<.78*step){
    const path=[];let p=[a,b]
-   while(p){path.unshift([p[0]/2,p[1]/2]);p=seen.get(hash(...p))}
+   while(p){path.unshift([p[0]*step,p[1]*step]);p=seen.get(hash(...p))}
    if(path.length&&collides(path[0][0],path[0][1]))path.shift()
    return path
   }
   for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const m=a+u,n=b+v,id=hash(m,n)
-   if(!seen.has(id)&&!collides(m*.5,n*.5)&&!collides((a+m)*.25,(b+n)*.25)){
+   if(!seen.has(id)&&!collides(m*step,n*step)&&!collides((a+m)*step/2,(b+n)*step/2)){
     q.push([m,n]);seen.set(id,[a,b])
    }
   }
@@ -51,12 +52,31 @@ function follow(dt){
  }
 }
 // Fixed north-up orientation. The dot and its arrow track the actual camera.
+function walkToBay(i){
+ const x=bayX(i),cross=x<12?0:24
+ if(camera.z>=23.75){
+  guide=null;navigate(false,[x,35.5,0]);if(guide)guide.bay=i
+  return
+ }
+ // Plan both halves through the zebra crossing, using a virtual path origin.
+ const first=directions(cross,23),second=directions(cross,32.75,cross,23)
+ const end=directions(x,35.5,cross,32.75)
+ if(!first.length||!second.length||!end.length){note('Geser sedikit lalu coba lagi.');return}
+ guide={path:[...first,...second,...end],dest:[x,35.5,0],bay:i}
+}
 function streetMap(){
  if(zone()!=='kota'||H<465)return
- const scale=Math.min(1,(W-24)/268),x=W/2,y=W<950?169:68
+ const scale=Math.min(1,(W-24)/268),x=W/2,y=W<950?193:92
  if(H<580&&W<950)return
  g.save();g.translate(x,y);g.scale(scale,scale)
- rect(-132,-51,264,102,'#0b2836f0',13)
+ rect(-132,-79,264,130,'#0b2836f0',13)
+ const labels=['Kos','Warung','Mart','Bengkel','Kopi']
+ for(let i=0;i<5;i++){
+  const u=(i-2)*48,chosen=guide?.bay===i||camera.z>=34&&Math.abs(camera.x-bayX(i))<4
+  rect(u-23,-72,46,24,chosen?gold:'#345468',5)
+  text(labels[i],u,-60,10,chosen?deep:milk,'center',41)
+  hit('bay'+i,x+(u-24)*scale,y-76*scale,48*scale,32*scale)
+ }
  rect(-122,-41,244,18,'#405669',4)
  for(let i=-111;i<115;i+=18)rect(i,-33,10,1.5,'#f6edbe')
  rect(-32,-18,64,48,'#2f765d',7)
@@ -68,10 +88,11 @@ function streetMap(){
  text('TOKO PC',78,34,11,milk,'center')
  const ring=(x,y,r,c)=>{g.beginPath();g.arc(x,y,r,0,PI*2);g.fillStyle=c;g.fill()}
  ring(0,1,8,'#9adbcf');ring(0,1,5,'#3388b8')
- const px=(camera.x-12)*5.88,py=clamp(22-(camera.z-12)*3.51,-40,39)
+ const mapY=v=>v<=31?clamp(22-(v-12)*3.39,-42,39):-42-(v-31)*3.9
+ const px=(camera.x-12)*5.88,py=mapY(camera.z)
  if(guide)for(let k=0;k<guide.path.length;k+=2){
   const [u,v]=guide.path[k]
-  if(v>=12)ring((u-12)*5.88,22-(v-12)*3.51,1.7,gold)
+  if(v>=12)ring((u-12)*5.88,mapY(v),1.7,gold)
  }
  ring(px,py,7,deep);ring(px,py,5,gold)
  g.translate(px,py);g.rotate(camera.yaw);rect(-1.5,-13,3,8,gold,1);g.restore()

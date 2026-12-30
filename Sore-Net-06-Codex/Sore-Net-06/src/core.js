@@ -59,6 +59,37 @@ function equipment(p){
  if(p.limited&&full?.weak)return {...full,tier:0,rate:rates[0],weak:false,limited:true,draw:123}
  return full||{rate:0,tier:Math.min(...p.parts.slice(0,4).filter(v=>v>=0),2),missing:true,weak:false}
 }
+// Optional v4 maintenance fields. Legacy machines start with fresh compound.
+function telemetry(p,testing=false){
+ const m=equipment(p),dust=Math.max(p.dust[0],p.dust[2]),paste=p.paste??100
+ const loaded=!!p.left||testing||p.power>0
+ const watts=m.missing||p.fault?0:loaded?m.draw:Math.round(m.draw*.24)
+ const heat=watts?Math.round(29+watts*.084+dust*.16+(100-paste)*.135+(p.cabled?0:5)):27
+ return {watts,paste,temperature:p.fault==='Panas'?96:heat}
+}
+function maintain(p,task){
+ if(!p||p.id!==-1||p.fault)return false
+ if(task==='paste'&&p.parts[0]>=0){p.paste=100;return true}
+ if(task==='cables'&&p.parts[4]>=0&&!p.cabled){p.cabled=true;return true}
+ return false
+}
+// Every match is reconstructed from its rental clock. The service and checkout
+// pauses freeze the ball, score and both players together, even across reloads.
+const goalsAt=[12.4,22.6,33.7]
+function matchState(t,games=0){
+ const winner=games%2,scorers=[winner,1-winner,winner]
+ const score=[0,0]
+ let goal=-1,age=Infinity
+ for(let k=0;k<goalsAt.length;k++)if(t>=goalsAt[k]){
+  goal=scorers[k];score[goal]++;age=t-goalsAt[k]
+ }
+ const leg=Math.min(2,score[0]+score[1]-(age<2.1?1:0))
+ const start=leg?goalsAt[leg-1]+2.1:5
+ const progress=clamp((t-start)/(goalsAt[leg]-start),0,1)
+ const direction=scorers[leg]?-1:1
+ const excitement=age<2.1?Math.min(1,age*5,(2.1-age)*2):0
+ return {score,goal,age,leg,progress,direction,excitement,winner}
+}
 function canRemove(s,i){
  return s.pcs[i]?.id===-1&&s.pcs.some((p,j)=>i!==j&&!p.parts.includes(-1))
 }
@@ -69,6 +100,8 @@ function swapPart(s,i,j,t){
  if(old===t||t<0&&!canRemove(s,i)||t>=0&&!s.stock[j*3+t])return false
  if(old!==-1)s.stock[j*3+old]++
  if(t!==-1)s.stock[j*3+t]--
+ if(j===0)p.paste=100
+ if(j===4||j===2)p.cabled=false
  p.parts[j]=t;p.dust[j]=0;if(j===4||j===0||j===2)p.limited=false;p.power=ready(p)?4.2:0
  if(ready(p))s.chosen=i
  else if(i===s.chosen)s.chosen=-1
@@ -118,6 +151,7 @@ function charge(s,id,change,automatic=false){
   Object.assign(s.ps,{id,left:37,age:0,due:false,step:0})
  }else{
   const p=s.pcs[i]
+  p.paste=Math.max(0,(p.paste??100)-11)
   p.dust=p.dust.map((n,j)=>Math.min(100,n+[22,12,21,13,16][j]))
   p.power=4.2
   Object.assign(p,{id,left:o.hours*22+5,hoursAtStart:o.hours*22+5,age:0,ask:false,extended:false,serviced:false,uses:p.uses+1})
@@ -211,7 +245,7 @@ function repairPC(s,i){
  p.fault='';p.power=4.2;p.dust.fill(0);s.repairs++;return true
 }
 function buyPart(s,i){
- if(!kit[i]||s.ps.parts.includes(i)||s.cash<kit[i][1])return false
+ if(!Number.isInteger(i)||!kit[i]||s.ps.parts.includes(i)||s.cash<kit[i][1])return false
  s.ps.parts.push(i);addCash(s,-kit[i][1])
  if(s.ps.parts.length===5)s.ps.due=true
  return true
@@ -309,7 +343,7 @@ function migrate(s){
 function restore(str,invalid=fresh()){
  if(!str||str.length>18000)return invalid
  try{
-  const s=JSON.parse(str)
+  let s=JSON.parse(str)
   const num=n=>Number.isFinite(n)&&n>=0&&n<1e12, int=n=>num(n)&&Number.isSafeInteger(n)
   if(![2,3,4].includes(s.v)||![s.cash,s.peak,s.served,s.own,s.wages,s.cleaned].every(int)||s.peak<s.cash||s.own>s.served||
    !Array.isArray(s.pcs)||s.pcs.length<4||s.pcs.length>6||!s.pcs.every(p=>((p.id===-1&&p.left===0)||(int(p.id)&&p.id<s.served+(s.lost||0)&&num(p.left)&&p.left<=94)))||
@@ -319,7 +353,9 @@ function restore(str,invalid=fresh()){
    const out={...fresh(),...s,v:3,clockOn:s.served>0}
    out.visits=guests.map((_,i)=>Math.max(0,Math.ceil((s.served-i)/guests.length)))
    out.pcs=s.pcs.map(p=>({...machine(),id:p.id,left:p.left,age:5,uses:p.left?1:0,hoursAtStart:p.left}))
-   return migrate(out)
+   // Run migrated data through the same checks as a current save before
+   // offering to replace the active session with it.
+   s=out
   }
   const ps=s.ps
   if(!s.pcs.some(p=>spec(p.parts))||!s.pcs.every(p=>(spec(p.parts)||s.v===4&&p.id===-1&&Array.isArray(p.parts)&&p.parts.length===5&&p.parts.every(t=>[-1,0,1,2].includes(t)))&&int(p.uses)&&num(p.age)&&['','PSU','Panas'].includes(p.fault))||
@@ -329,14 +365,17 @@ function restore(str,invalid=fresh()){
     !Number.isInteger(s.chosen)||s.chosen< -1||s.chosen>=s.pcs.length||typeof s.clockOn!=='boolean'||
     typeof ps.due!=='boolean'||typeof s.assembly.post!=='boolean'||
     (ps.left>0&&(!int(ps.id)||ps.parts.length!==5))||(ps.broken&&!ps.left)||(!ps.broken&&ps.step)||
-    !s.pcs.every(p=>!p.left||num(p.hoursAtStart))||
+    (s.gap!==undefined&&(!num(s.gap)||s.gap>7))||
+    !s.pcs.every(p=>num(p.age)&&(!p.left||num(p.hoursAtStart)))||
     !Array.isArray(ps.parts)||!ps.parts.every(i=>int(i)&&i<5)||new Set(ps.parts).size!==ps.parts.length||
     ![0,1,2].includes(ps.step)||![0,1,2].includes(ps.broken)||!Array.isArray(s.exits)||
-    !s.exits.every(e=>num(e.t)&&num(e.id)&&Number.isFinite(e.x)&&Number.isFinite(e.z))||
+    !s.exits.every(e=>num(e.t)&&int(e.id)&&Number.isFinite(e.x)&&Number.isFinite(e.z))||
     !Array.isArray(s.assembly.parts)||s.assembly.parts.length>5||!s.assembly.parts.every(i=>[0,1,2].includes(i))||
     !Number.isInteger(s.assembly.at)||s.assembly.at< -1||s.assembly.at>5)return invalid
-  if(s.v===4&&(!s.pcs.every(p=>num(p.power)&&p.power<=4.2&&Array.isArray(p.dust)&&p.dust.length===5&&p.dust.every(n=>int(n)&&n<=100))||!int(s.spent)||![s.stock,s.cart].every((a,i)=>Array.isArray(a)&&a.length===15&&a.every(n=>int(n)&&n<=(i?99:10050)))))return invalid
-  return migrate(s)
+  migrate(s)
+  if(!s.pcs.every(p=>(p.paste===undefined||int(p.paste)&&p.paste<=100)&&
+    (p.cabled===undefined||typeof p.cabled==='boolean')&&num(p.power)&&p.power<=4.2&&Array.isArray(p.dust)&&p.dust.length===5&&p.dust.every(n=>int(n)&&n<=100))||!int(s.spent)||![s.stock,s.cart].every((a,i)=>Array.isArray(a)&&a.length===15&&a.every(n=>int(n)&&n<=(i?99:10050))))return invalid
+  return s
  }catch{return invalid}
 }
-export {bundle,ready,canRemove,swapPart,equipment,polish,put,total,count,unit,checkout,undoBuild,fresh,rp,menus,seats,staff,clamp,order,charge,vacancy,dirty,hire,clean,tick,restore,period,part,boot,deployPC,spec,repairPC,buyPart,fixPad,claim,animate,extendSession,milestones}
+export {matchState,telemetry,maintain,bundle,ready,canRemove,swapPart,equipment,polish,put,total,count,unit,checkout,undoBuild,fresh,rp,menus,seats,staff,clamp,order,charge,vacancy,dirty,hire,clean,tick,restore,period,part,boot,deployPC,spec,repairPC,buyPart,fixPad,claim,animate,extendSession,milestones}

@@ -75,21 +75,16 @@ function neonArt(){
   c.shadowColor='#7b5dff';stamp(c,'.NET',956,150,213,'#9afcff','left',483,'italic 900')
  })
  art.front=art.logo
- art.wood=tex(1600,386,(c,w,h)=>{
-  fill(c,0,0,w,h,tint(c,0,0,0,h,['#563039','#ad6544','#b77950','#754032']))
-  for(let j=0;j<1330;j++){
-   const x=j*337%w,y=j*121%h
-   fill(c,x,y,30+131*(1+sin(j*23)),j%3?1:2,j%2?'#3c171620':'#ffb07121')
-  }
-  for(let i=1;i<5;i++){fill(c,0,h*i/5,w,2,'#381c2777');fill(c,0,h*i/5+2,w,1,'#ffd49e67')}
-  haze(c,660,210,325,180,'#130e1df4');haze(c,1180,217,286,168,'#20112bdd')
-  haze(c,354,192,180,175,'#100929d9');haze(c,827,150,380,150,'#8950dc55')
- })
+ art.wood=tex(1600,386,walnut)
  art.floor=tex(1200,1400,(c,w,h)=>{
   fill(c,0,0,w,h,'#191e35')
   for(let x=0;x<w;x+=100)for(let y=0;y<h;y+=100){
    fill(c,x,y,99,99,tint(c,x,y,x+99,y+99,['#34354c','#2c2e46']))
-   fill(c,x,y,99,1,'#464861')
+   fill(c,x,y,99,1,'#555770')
+   fill(c,x,y,1,99,'#494c68')
+   fill(c,x,y+97,99,2,'#080b1c70')
+   fill(c,x,y,98,98,'rgba(112,126,154,'+(.052+.045*sin(x*.073+y*.41))+')')
+   for(let k=0;k<36;k++)fill(c,x+(x*7+y*3+k*39)%97,y+(y+x*11+k*23)%97,1.3,.8,'#d0d4ff25')
   }
   for(const k of [-1,1]){
    const color=k===1?'#7948fead':'#287addad'

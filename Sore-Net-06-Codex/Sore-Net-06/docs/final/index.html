@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sore.net 0.7 · Dari kasir ke toko</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d0f20;color:#fff8ed;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1200px,94%);margin:3vh auto}
+header,figcaption,nav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(24px,3.6vw,42px);margin:0;letter-spacing:-.045em}
+small{color:#ffc278;letter-spacing:.17em;font-weight:700}
+a{color:#85eddb}
+figure{margin:1rem 0}
+img{display:block;object-fit:contain;width:100%;height:min(63vh,54vw);background:#070917;border-radius:16px}
+figcaption{margin-top:12px;color:#d9dbea}
+#caption{flex:1 1 280px}
+#size{font-variant-numeric:tabular-nums;color:#89e6d5;font-size:.88rem}
+nav{justify-content:flex-start;gap:7px}
+button{cursor:pointer;font:inherit;font-weight:600;color:inherit;background:#1e223c;border:1px solid #3d4360;border-radius:9px;min-height:42px;padding:5px 14px}
+button[aria-pressed=true]{color:#17162a;background:#ffc278}
+button:hover,button:focus-visible{outline:2px solid #85eddb;outline-offset:1px}
+p{color:#b6b9cf;font-size:.9rem}
+@media(max-width:660px){
+ img{height:46vh}button{padding:5px 11px;font-size:.88rem}#size{width:100%;text-align:center;order:2}#caption{flex-basis:160px}
+}
+</style>
+<main>
+ <header>
+  <div><small>SORE.NET &nbsp; / &nbsp; PHASE 07</small><h1>Dari kasir ke toko</h1></div>
+  <a href="../../Sore-Net-07.html">Mainkan Sore.net ↗</a>
+ </header>
+ <figure>
+  <img id="view" src="menu.jpg" alt="Menu utama Sore.net">
+  <figcaption>
+   <button id="prev" aria-label="Foto sebelumnya">←</button>
+   <span id="caption" aria-live="polite"></span>
+   <span id="size"></span>
+   <button id="next" aria-label="Foto berikutnya">→</button>
+  </figcaption>
+ </figure>
+ <nav aria-label="Pilih foto"></nav>
+ <p>Gunakan tombol panah untuk berganti foto. Semua tangkapan layar berasal dari Chrome offline di laptop. Tampilan sentuh menggunakan emulasi.</p>
+ <a href="../PHASE_07_FINAL_REPORT.md">Baca laporan pengujian</a>
+</main>
+<script>
+const photos=[
+ ['menu','Menu utama','Warnet pada sore hari. Pilih permainan baru, tutorial atau pengaturan.'],
+ ['options','Pengaturan','Auto Detect memilih Medium pada laptop uji.'],
+ ['tutorial','Latihan','Raka membayar Rp10.000 untuk satu jam sewa.'],
+ ['tutorial-map','Rak tujuan','Pilih satu dari lima rak untuk berjalan ke sana.'],
+ ['tutorial-shelf','Pilihan VGA','Bandingkan harga dan spesifikasi tiga kartu grafis.'],
+ ['tutorial-cart','Kasir toko','Setelah membayar Rp12.000, sisa kas latihan Rp13.000.'],
+ ['hud','Kasir warnet','Tampilan setelah petunjuk kontrol menghilang.'],
+ ['bills','Pecahan','Enam pecahan dipilih untuk menguji kembalian berlebih.'],
+ ['pause','Jeda','Akses simpanan, pengaturan dan tes warnet penuh.'],
+ ['continue','Lanjutkan','Menu menampilkan hari, kas dan jumlah transaksi yang tersimpan.'],
+ ['confirm','Konfirmasi','Batal mempertahankan simpanan yang sedang aktif.'],
+ ['portrait','Potret','Menu utama dengan gerakan kamera dikurangi.'],
+ ['portrait-settings','Grafis sentuh','Auto Detect memilih Low pada emulasi sentuh.'],
+ ['landscape','Lanskap','Menu dalam dua kolom pada layar pendek.'],
+ ['touch-hud','Kontrol sentuh','Stik di kiri, interaksi kasir di kanan.'],
+ ['touch-cash','Rotasi layar','Kasir saat layar berputar sebelum memilih kembalian.'],
+ ['touch-shelf','Rak CPU','Pilih satu prosesor untuk dibawa ke kasir.'],
+ ['touch-finish','Selesai','CPU Hemat masuk gudang latihan. Sisa kas latihan Rp16.000.']
+]
+const nav=document.querySelector('nav'),view=document.querySelector('#view')
+let current=0
+function show(index){
+ current=(index+photos.length)%photos.length
+ const [key,,caption]=photos[current]
+ view.alt=caption
+ view.src=key+'.jpg'
+ document.querySelector('#caption').textContent=(current+1)+' / '+photos.length+'   ·   '+caption
+ Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',i===current))
+}
+view.onload=()=>document.querySelector('#size').textContent=view.naturalWidth+' × '+view.naturalHeight
+photos.forEach(([key,name],i)=>{
+ const b=document.createElement('button')
+ b.dataset.shot=key;b.textContent=name;b.onclick=()=>show(i);nav.append(b)
+})
+document.querySelector('#prev').onclick=()=>show(current-1)
+document.querySelector('#next').onclick=()=>show(current+1)
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')show(current+(e.key==='ArrowRight'?1:-1))
+})
+show(0)
+</script>
+</html>

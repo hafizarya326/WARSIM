@@ -2,26 +2,33 @@ const notes=['#f4cf9e','#abc6d2','#d9e9a0','#d1b7ed','#86dabc','#9cc8ef']
 function decorArt(){
  art.fix=label('SERVIS','#ab3528',CREAM)
 }
+const billKey={}
 let invoice='',billTexture
 function till(s){
- const o=order(s),str=o.who+o.item+o.price+o.pair+o.paid
+ const o=order(s),str=o.id+o.who+o.item+o.price+o.pair+o.paid+o.i
  if(invoice!==str){
   invoice=str
   billTexture=tex(814,454,(c,w,h)=>{
-   fill(c,0,0,w,h,'#12152c')
-   haze(c,644,55,445,343,'#46378199')
-   sunset(c,62,55,31)
-   stamp(c,'SORE.NET',111,59,42,milk,'left',280,'italic 900')
-   fill(c,570,31,207,53,'#212844',21);disc(c,600,57,9,acid)
-   stamp(c,'KASIR  01',624,59,27,acid)
-   fill(c,38,111,739,2,'#383659')
-   stamp(c,o.who+'  ·  '+o.item,39,171,46,'#f8f4ff','left',705)
-   stamp(c,rp(o.price),34,273,112,acid,'left',735)
-   fill(c,38,356,739,2,'#383659')
-   stamp(c,'Tunai',38,404,38,muted);stamp(c,rp(o.paid),771,404,41,gold,'right')
+   fill(c,0,0,w,h,'#101624')
+   haze(c,531,24,456,236,'#34488660')
+   sunset(c,54,50,26)
+   stamp(c,'SORE.NET',99,53,36,milk,'left',239,'italic 900')
+   stamp(c,'BILLING    /    01',357,52,24,'#aec1db')
+   disc(c,659,52,8,acid);stamp(c,'AKTIF',679,53,24,acid)
+   fill(c,29,96,756,2,'#42485b')
+   stamp(c,'#'+String(o.id+1).padStart(4,'0')+'    '+o.who,37,143,35,milk,'left',410)
+   fill(c,537,119,237,50,'#263854',9)
+   stamp(c,o.pair?'PS LOUNGE':o.i>=0?pcno(o.i)+'   /   '+types[o.tier]:'ANTREAN',656,146,25,'#9cdaff','center',215)
+   stamp(c,o.item,37,203,33,'#c7d6eb','left',733)
+   fill(c,28,246,757,104,'#123139',14)
+   stamp(c,'Tagihan',49,301,36,'#d5fff8')
+   stamp(c,rp(o.price),760,302,76,acid,'right',502)
+   stamp(c,'Tunai',45,401,33,muted)
+   stamp(c,rp(o.paid),760,402,43,gold,'right')
   })
+  billTexture.key=billKey
  }
- sign(1.16,1.507,.434,1.009,.557,billTexture)
+ sign(1.12,1.491,.436,.919,.514,billTexture)
 }
 function workshopWorld(s){
  const x=-4.55
@@ -69,18 +76,27 @@ function chatting(s){
  const loud=speakingUntil>time
  if(loud){
   const i=s.pcs.findIndex(p=>p.left>0&&p.age>=5)
-  if(near||i<0)bubble(-.9,1.96,3.18,'Woi, curang!',gold)
-  else bubble(seats[i][0],2.12,seats[i][1]-1.06,'Woi, curang!',gold)
+  if(near||i<0)bubble(-.9,1.96,3.18,line,gold)
+  else bubble(seats[i][0],2.12,seats[i][1]-1.06,line,gold)
  }else if(near&&s.arrive===0&&time%10<4.25){
-  const msg=s.patience<9?'Bang, udah lama nih!':front.pair?'Dua stik ya, Bang!':front.regular?'Seperti biasa, Bang!':period(s).label==='Begadang'?'Paket begadang, Bang!':s.served===0?'Bang, satu jam ya!':'Masih ada yang kosong?'
+  const msg=s.patience<9?'Bang, udah lama nih!':front.pair?'Dua stik ya, Bang!':front.regular?'Bang, seperti kemarin ya!':
+   vacancy(s)<0?'Penuh ya? Aku tunggu dulu.':period(s).night?'Paket malam masih ada?':s.served===0?'Bang, satu jam ya!':'Masih ada yang kosong?'
   bubble(.08,2.026,1.47,msg)
  }
  if(!near){
+  if(camera.z<5.3&&time%13>8.5){
+   const speaker=crowd.find(p=>p.state==='antre'&&p.z>2&&p.z<5)
+   if(speaker)bubble(speaker.x,1.98,speaker.z,period(s).rush?'Antreannya panjang juga, ya.':front.pair?'Nanti gantian stik, ya.':'Kabarin kalau sudah kosong.')
+  }
+  if(camera.z<3.1&&time%13<3.5){
+   const worker=crowd.find(p=>p.staffId===0&&p.talking)
+   if(worker)bubble(worker.x,1.86,worker.z,front.regular?'Selamat datang lagi!':'Sebentar, saya cek dulu.')
+  }
   s.pcs.forEach((p,i)=>{
    if(!p.left||p.age<4.9)return
    const [x,z]=seats[i]
    const t=(time+i*1.9)%16
-   if(p.fault||p.ask||t<2.15)bubble(x,2.183,z-1.05,p.fault?'Bang, PC mati!':p.ask?'Bang, tambah 1 jam!':i%2?'Ayo, serang!':'PC '+(i+1)+' nge-lag!',p.fault?peach:p.ask?gold:milk)
+   if(p.fault||p.ask||t<2.15)bubble(x,2.183,z-1.05,p.fault?'Bang, PC mati!':p.ask?'Bang, tambah 1 jam!':p.left<2?'Selesai juga!':['Salip dari kiri!','Lompat sekarang!','Tugasnya sudah kukirim.','Oper ke sini!'][p.id%4],p.fault?peach:p.ask?gold:milk)
   })
   if(s.ps.left)bubble(4.5,1.89,10.24,s.ps.broken?'Stiknya macet, Bang!':'Oper ke kiri!',gold)
  }

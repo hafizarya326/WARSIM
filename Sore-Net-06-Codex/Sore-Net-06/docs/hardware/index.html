@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sore.net · PS Lounge dan PC</title>
+<style>
+@font-face{font-family:Sore;src:url('../../fonts/400Regular.woff')}
+@font-face{font-family:Sore;font-weight:bold;src:url('../../fonts/700Bold.woff')}
+:root{color-scheme:dark;--bg:#0d1020;--line:#313752;--text:#f0f4ff;--mute:#abb8ce;--mint:#71efdc;--amber:#ffbd70}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px Sore,sans-serif}
+main{width:min(1536px,100%);padding:clamp(12px,2vw,32px);margin:auto}
+header,.bar,footer,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+small{font-size:12px;letter-spacing:.16em;color:var(--amber);font-weight:bold}
+h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.04em;margin:5px 0 8px}
+a{color:var(--mint);font-weight:bold;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:206px minmax(0,1fr);gap:20px;margin:20px 0}
+nav{display:flex;flex-direction:column;gap:5px}
+button{cursor:pointer;background:#191e32;color:var(--text);border:1px solid var(--line);border-radius:9px;font:700 14px Sore,sans-serif;min-height:38px;padding:7px 13px}
+button:hover{border-color:var(--mint)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber)}
+button[aria-current=true]{color:#11192e;background:var(--amber)}
+button[aria-pressed=true]{color:#131d30;background:var(--mint)}
+button:disabled{opacity:.45;cursor:default}
+nav button{text-align:left}
+nav small{margin:14px 4px 5px}
+nav small:first-child{margin-top:0}
+figure{margin:0;min-width:0}
+.bar{margin-bottom:12px}
+#position{font-size:14px;font-weight:bold;color:var(--mute)}
+#frame{display:flex;align-items:center;justify-content:center;min-height:180px;border-radius:15px;background:#090d17;overflow:hidden;border:1px solid var(--line)}
+img{display:block;max-width:100%;max-height:78vh;object-fit:contain}
+#frame a{display:flex;justify-content:center;width:100%}
+figcaption{font-size:15px;line-height:1.5;margin-top:12px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:var(--mute)}
+@media(max-width:900px){
+ .grid{display:block;margin:12px 0}
+ nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:8px;margin-bottom:6px;scrollbar-width:thin}
+ nav small{display:none}
+ nav button{white-space:nowrap}
+ #position{width:100%}
+ button{padding-inline:10px}
+}
+</style>
+<main>
+<header><div><small>SORE.NET &nbsp; / &nbsp; PHASE 05</small><h1>PS Lounge dan simulasi PC</h1></div>
+<a href="../../Sore-Net-07.html">Mainkan Sore.net ↗</a></header>
+<div class="grid">
+<nav aria-label="Adegan"></nav>
+<figure>
+<div class="bar"><span id="position" aria-live="polite"></span>
+<div class="tools"><button id="mouse">Desktop</button><button id="touch">Sentuh</button>
+<button id="prev" aria-label="Foto sebelumnya">←</button><button id="next" aria-label="Foto berikutnya">→</button></div></div>
+<div id="frame"><a id="full" title="Buka foto asli"><img id="view" alt=""></a></div>
+<figcaption id="description"></figcaption>
+</figure>
+</div>
+<footer><span>Klik gambar untuk ukuran asli. Gunakan tombol panah untuk berpindah foto.</span>
+<a href="playtest.json">Catatan playtest</a><a href="hardware-bench.json">Pengukuran performa</a></footer>
+</main>
+<script>
+const groups=[
+ ['PS Lounge',[
+ ['lounge','Ruangan','Pratinjau perangkat sebelum membeli. Dua pemain demo duduk di sofa.'],
+ ['stik','Dua stik','Kontrol analog, D-pad, tombol aksi dan pemicu dua warna.'],
+ ['pemain','Pemain','Dua pelanggan menanggapi gol dengan gerak berlawanan.'],
+ ['gol','Gol demo','Kamera TV mengikuti serangan dan memperbarui papan skor.'],
+ ['sewa','Laga berbayar','Tombol Tonton menjalankan jam usaha dan menampilkan sisa sewa.'],
+ ['siaran','Siaran TV','Bola Gang memperlihatkan gol pertama tim Sore dalam pertandingan berbayar.'],
+ ['selebrasi','Selebrasi','Pelanggan berbaju oranye mengangkat stik. Lawannya menunduk.'],
+ ['servis','Servis stik','Permainan tertahan saat casing dibuka. Bersihkan kontak lalu pasang dan tes.']
+ ]],
+ ['Bengkel PC',[
+ ['standar','Standar','Dua kipas RGB, panel kaca dan sorotan CPU.'],
+ ['gaming','Gaming','Pendingin cair, RAM RGB dan VGA tiga kipas terlihat di balik kaca panoramik.'],
+ ['urai','Urai 3D','Lima komponen terpisah untuk diperiksa. Posisi terurai tidak mengubah persediaan.'],
+ ['boot','Tes nyala','Beban rakitan Gaming mencapai 338 W dengan PSU 400 W selama tes.'],
+ ['rakit','Rakitan baru','Lima komponen Hemat dari gudang siap diuji sebelum dipasang.'],
+ ['hemat','Hemat','Casing berpanel logam dengan ventilasi dan RGB minimal.'],
+ ['hemat-terbuka','Panel terbuka','Panel samping dibuka untuk melihat pendingin kecil dan komponen.']
+ ]],
+ ['Di meja',[
+ ['meja-hemat','Meja Hemat','Monitor standar, papan ketik sederhana dan casing berventilasi.'],
+ ['meja-standar','Meja Standar','Monitor gaming, keyboard mekanis dan casing kaca dengan dua kipas.'],
+ ['meja-gaming','Meja Gaming','Monitor ultrawide, kamera, sandaran pergelangan dan casing panoramik.']
+ ]]
+]
+const $=id=>document.getElementById(id)
+const scenes=groups.flatMap(g=>g[1]),buttons=[]
+let index=0,touch=false
+function show(i,mobile=touch){
+ index=(i+scenes.length)%scenes.length
+ const [file,name,desc]=scenes[index]
+ const desktopOnly=file.startsWith('meja-')
+ touch=mobile&&!desktopOnly
+ $('touch').disabled=desktopOnly
+ $('touch').setAttribute('aria-pressed',touch)
+ $('mouse').setAttribute('aria-pressed',!touch)
+ $('position').textContent=(index+1)+' / '+scenes.length+' · '+name+' · '+(touch?'390 × 844':'1366 × 768')
+ $('full').href=$('view').src=(touch?'sentuh':'mouse')+'-'+file+'.jpg'
+ $('view').alt=name+' di Sore.net'
+ $('description').textContent=desc+(desktopOnly?' Foto meja hanya tersedia di desktop.':'')
+ buttons.forEach((el,k)=>el.setAttribute('aria-current',k===index))
+ if(innerWidth<=900)buttons[index].scrollIntoView({block:'nearest',inline:'nearest'})
+}
+for(const [title,rows] of groups){
+ const group=document.createElement('small');group.textContent=title.toUpperCase()
+ document.querySelector('nav').append(group)
+ for(const [file,name] of rows){
+  const btn=document.createElement('button'),k=buttons.length
+  btn.dataset.shot=file;btn.textContent=name;btn.onclick=()=>show(k)
+  document.querySelector('nav').append(btn);buttons.push(btn)
+ }
+}
+$('mouse').onclick=()=>show(index,false)
+$('touch').onclick=()=>show(index,true)
+$('prev').onclick=()=>show(index-1)
+$('next').onclick=()=>show(index+1)
+window.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1))}
+})
+show(0)
+</script>
+</html>
+

@@ -1,0 +1,58 @@
+{
+  "platform": "desktop",
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "chrome": "159.0.8154.113",
+  "seconds": 3,
+  "started": "2026-12-30T17:50:08.742Z",
+  "runs": [
+    {
+      "preset": "hd06",
+      "run": 1,
+      "bytes": 205394,
+      "load": 6416,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolved": "hd06",
+      "heapMiB": 87.41,
+      "textureMiB": 74.41,
+      "frames": 71,
+      "seconds": 3.027,
+      "fps": 23.45,
+      "low1": 5.96,
+      "p50": 33.6,
+      "p95": 67,
+      "p99": 167.7,
+      "calls": 38.14,
+      "triangles": 124290,
+      "sizes": [
+        "1366x768"
+      ]
+    },
+    {
+      "preset": "ultra",
+      "run": 1,
+      "bytes": 915006,
+      "load": 7940,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolved": "ultra",
+      "heapMiB": 107.59,
+      "textureMiB": 91.25,
+      "frames": 31,
+      "seconds": 3.044,
+      "fps": 10.18,
+      "low1": 2.21,
+      "p50": 83.4,
+      "p95": 334,
+      "p99": 451.5,
+      "calls": 59.71,
+      "triangles": 130378,
+      "sizes": [
+        "1503x845",
+        "1367x769"
+      ]
+    }
+  ],
+  "errors": []
+}

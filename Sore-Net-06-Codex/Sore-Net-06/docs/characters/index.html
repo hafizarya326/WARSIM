@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sore.net · Karakter dan animasi</title>
+<style>
+@font-face{font-family:Sore;src:url('../../fonts/400Regular.woff')}
+@font-face{font-family:Sore;src:url('../../fonts/700Bold.woff');font-weight:bold}
+*{box-sizing:border-box}
+body{color:#eef1fc;background:#0e101a;margin:0;font:16px Sore,sans-serif}
+main{max-width:1460px;padding:clamp(13px,2vw,28px);margin:auto}
+h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;margin:4px 0}
+header,footer,.controls,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+small{color:#ffbe78;font-weight:bold;letter-spacing:.11em}
+button,a{font:700 14px Sore,sans-serif;color:#dbe0fd;cursor:pointer}
+button{background:#1e2336;border:1px solid #383d53;border-radius:10px;padding:9px 13px;min-height:38px}
+button:hover{border-color:#83ece2}
+button[aria-current=true]{background:#ffbe78;border-color:#ffbe78;color:#181724}
+button[aria-pressed=true]{background:#98ecdf;border-color:#98ecdf;color:#181724}
+nav{margin:14px 0}
+figure{--split:50%;aspect-ratio:1366/768;position:relative;overflow:hidden;border-radius:12px;margin:0;background:#1e2336}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#edge{position:absolute;inset:0 auto 0 var(--split);width:2px;background:#fff}
+#edge:before{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#10121c;font:bold 22px sans-serif;background:white;padding:5px 7px;border-radius:50%}
+input{cursor:ew-resize;opacity:0;touch-action:pan-y}
+figure:focus-within,:focus-visible{outline:2px solid #9de1ff;outline-offset:3px}
+footer{margin:14px 0;color:#b5c3db;font-size:14px}
+a{color:#a7e5ff}
+@media(max-width:850px){nav{overflow-x:auto;flex-wrap:nowrap;padding:4px 0;scrollbar-width:thin}nav button{white-space:nowrap}}
+</style>
+<main>
+<header>
+<div><small>SORE.NET &nbsp; / &nbsp; PHASE 04</small><h1>Karakter dan animasi</h1></div>
+<div class="controls">
+<button data-percent="100">03 · Sebelum</button>
+<button data-percent="50">Bandingkan</button>
+<button id="afterButton" data-percent="0">04 · Sesudah</button>
+</div>
+</header>
+<nav aria-label="Adegan"></nav>
+<figure>
+<img id="after" alt="">
+<img id="before" alt="">
+<div id="edge"></div>
+<input type="range" min="0" max="100" value="50" aria-label="Persentase tampilan Phase 03">
+</figure>
+<footer>
+<span id="label" aria-live="polite"></span>
+<div class="controls"><a id="left">Foto 03</a> · <a id="right">Foto 04</a></div>
+<a href="../PHASE_04_CHARACTER_REPORT.md">Laporan</a>
+<a href="../../Sore-Net-07.html">Mainkan Sore.net</a>
+</footer>
+</main>
+<script>
+const scenes=[
+ ['bayar-17','Menyerahkan uang'],['kasir-13','Kasir'],['kembali-17','Kembalian'],
+ ['antre-17','Antre dan HP'],['grup-17','Datang bersama'],['jalan-17','Berjalan'],
+ ['duduk-17','Memakai headset'],['kerja-17','Keyboard dan mouse'],['gaming-17','Area PC'],
+ ['stik-17','Dua pemain PS'],['reaksi-17','Selebrasi'],['rusak-17','Gangguan PC'],
+ ['bimo-17','Bimo'],['dini-17','Dini'],['pulang-17','Pulang'],['toko-17','Penjual'],
+ ['ruang-13','Siang'],['lorong-17','Sore'],['lorong-21','Malam']
+]
+const el=id=>document.getElementById(id),slider=document.querySelector('input')
+const controls=[...document.querySelectorAll('[data-percent]')]
+function setSplit(v){
+ slider.value=v
+ document.querySelector('figure').style.setProperty('--split',v+'%')
+ el('edge').hidden=v==0||v==100
+ controls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.percent==v)))
+}
+controls.forEach(b=>b.onclick=()=>setSplit(b.dataset.percent))
+slider.oninput=()=>setSplit(slider.value)
+const tabs=scenes.map(([file,title],i)=>{
+ const b=document.createElement('button')
+ b.dataset.shot=file;b.textContent=title
+ b.onclick=()=>{
+  tabs.forEach((t,j)=>t.setAttribute('aria-current',String(i===j)))
+  el('after').src=el('right').href='people-'+file+'.jpg'
+  el('before').src=el('left').href='previous-'+file+'.jpg'
+  el('before').alt=title+' di Phase 03';el('after').alt=title+' di Phase 04'
+  el('label').textContent=(i+1)+' / '+scenes.length+' · '+title+' · '+file.split('-')[1]+'.00'
+  b.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
+ document.querySelector('nav').append(b)
+ return b
+})
+tabs[0].click();setSplit(50)
+</script>
+</html>

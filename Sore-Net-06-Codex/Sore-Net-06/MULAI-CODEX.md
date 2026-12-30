@@ -41,11 +41,26 @@ npm run test:browser
 
 Skrip `tools/browser.cjs` memeriksa PS, perubahan saldo, transaksi pertama, dan muat ulang di tiga ukuran layar. Untuk memilih Chromium yang sudah ada, tetapkan `CHROMIUM_PATH` ke lokasi executable yang kompatibel. Cek juga kualitas visual saat bermain langsung. Menu **Jeda → Tes HP 20 detik** menggunakan simulasi padat terpisah dari saldo pemain. Hasil untuk satu perangkat hanya berlaku pada perangkat dan browser tersebut.
 
+Untuk pengujian Phase 07, pilih Chrome dengan akselerasi GPU untuk mengukur preset WebGL. Jalankan satu per satu dari folder proyek. Pengujian browser menulis ulang foto dan laporan di `docs/final/`.
+
+```powershell
+$env:CHROMIUM_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe"
+npm.cmd run test:final
+npm.cmd run test:soak
+npm.cmd run perf -- desktop 3 8
+npm.cmd run perf -- mobile 3 8
+npm.cmd run perf -- software 3 8
+```
+
+Uji sesi panjang berjalan minimal 15 menit dengan data contoh dalam profil terpisah. Parameter setelah platform menentukan jumlah pengulangan dan durasi tur dalam detik. `mobile` memakai emulasi layar ponsel di GPU laptop. `software` mematikan WebGL. Lihat [laporan Phase 07](docs/PHASE_07_FINAL_REPORT.md) untuk hasil dan batas pengujian.
+
 ## Peta kode
 
 | Berkas | Tanggung jawab |
 | --- | --- |
 | src/core.js | Ekonomi, pelanggan, stok, staf, validasi dan migrasi simpanan |
+| src/front.js, src/front.css, template.html | Pemuatan, menu awal, tutorial, konfirmasi dan pengaturan |
+| src/options.js, src/probe.js | Profil grafis, preferensi lokal dan tur pengukur FPS |
 | src/lighting.js, src/effects.js | Jam cahaya, resolusi adaptif, peta bayangan, bloom dan penghalusan tepi |
 | src/engine.js, src/gl.js | Kamera, Canvas, WebGL 2 dan pemilihan kualitas |
 | src/room.js, src/salon.js, src/neon.js | Ruangan, meja kasir, PC, kursi, tekstur dan pencahayaan |

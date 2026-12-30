@@ -10,7 +10,7 @@ function startProbe(){
 }
 function stopProbe(completed=false){
  if(!probe.start)return
- if(completed)probe.result=(probe.frames/probe.elapsed).toFixed(1)+' FPS • '+(lowSpec?'Hemat':studio?qualityName():'Normal')
+ if(completed)probe.result=(probe.frames/probe.elapsed).toFixed(1)+' FPS • '+(studio?qualityName():lowSpec?'Hemat':'Canvas')
  Object.assign(camera,probe.origin);time=probe.oldTime
  probe.scene=null;probe.start=0
  openMode('pause');last=0;renderWorld(state);drawHud()
@@ -23,7 +23,7 @@ function advanceProbe(dt){
  const scene=probe.scene
  scene.pcs[0].age=clamp(t,0,5)
  scene.ps.age=clamp(t-6,0,5)
- scene.ps.left=t<6?0:31
+ scene.ps.left=t<6?0:37-(t-6)
  if(t<5)Object.assign(camera,{x:-2.18,z:1.19,tilt:.24,yaw:1.22-2.12*Math.min(1,t/4.45)})
  else if(t<11)Object.assign(camera,{x:3.96,z:2.13,tilt:.15,yaw:-1.37+1.2*Math.min(1,(t-5)/5.5)})
  else if(t<16)Object.assign(camera,{x:2.89,z:9.39,tilt:.036,yaw:1.10-.36*sin((t-11)*PI/5)})

@@ -1,0 +1,219 @@
+{
+  "chrome": "159.0.8154.113",
+  "runs": [
+    {
+      "version": "before",
+      "mode": "low",
+      "run": 1,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "Low · Hemat",
+      "startSize": [
+        962,
+        541
+      ],
+      "fps": 32.89,
+      "p50": 33.3,
+      "p95": 50,
+      "p99": 83.7,
+      "frames": 658,
+      "sizes": [
+        "875x492",
+        "914x514",
+        "827x465",
+        "741x416",
+        "692x389",
+        "731x411",
+        "769x433"
+      ]
+    },
+    {
+      "version": "before",
+      "mode": "medium",
+      "run": 1,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "Medium · Sedang",
+      "startSize": [
+        1327,
+        746
+      ],
+      "fps": 38.9,
+      "p50": 17,
+      "p95": 48.6,
+      "p99": 84.2,
+      "frames": 778,
+      "sizes": [
+        "1208x679",
+        "1088x612",
+        "969x545",
+        "916x515",
+        "1022x574"
+      ]
+    },
+    {
+      "version": "before",
+      "mode": "high",
+      "run": 1,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "High · Tinggi",
+      "startSize": [
+        1366,
+        768
+      ],
+      "fps": 52.99,
+      "p50": 16.7,
+      "p95": 33.4,
+      "p99": 66.8,
+      "frames": 1060,
+      "sizes": [
+        "1243x699",
+        "1120x630",
+        "997x561",
+        "888x499",
+        "943x530"
+      ]
+    },
+    {
+      "version": "before",
+      "mode": "low",
+      "run": 2,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "Low · Hemat",
+      "startSize": [
+        962,
+        541
+      ],
+      "fps": 35.41,
+      "p50": 33.3,
+      "p95": 33.7,
+      "p99": 34.9,
+      "frames": 709,
+      "sizes": [
+        "962x541",
+        "875x492",
+        "914x514",
+        "952x535"
+      ]
+    },
+    {
+      "version": "before",
+      "mode": "medium",
+      "run": 2,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "Medium · Sedang",
+      "startSize": [
+        1327,
+        746
+      ],
+      "fps": 42.74,
+      "p50": 16.9,
+      "p95": 33.6,
+      "p99": 50.1,
+      "frames": 855,
+      "sizes": [
+        "1327x746",
+        "1208x679",
+        "1088x612",
+        "969x545",
+        "916x515",
+        "1022x574"
+      ]
+    },
+    {
+      "version": "before",
+      "mode": "high",
+      "run": 2,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "High · Tinggi",
+      "startSize": [
+        1366,
+        768
+      ],
+      "fps": 55.39,
+      "p50": 16.7,
+      "p95": 33.3,
+      "p99": 50,
+      "frames": 1108,
+      "sizes": [
+        "1243x699",
+        "1120x630",
+        "997x561",
+        "888x499",
+        "943x530"
+      ]
+    },
+    {
+      "version": "before",
+      "mode": "low",
+      "run": 3,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "Low · Hemat",
+      "startSize": [
+        962,
+        541
+      ],
+      "fps": 35.89,
+      "p50": 33.3,
+      "p95": 33.6,
+      "p99": 33.9,
+      "frames": 718,
+      "sizes": [
+        "962x541"
+      ]
+    },
+    {
+      "version": "before",
+      "mode": "medium",
+      "run": 3,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "Medium · Sedang",
+      "startSize": [
+        1327,
+        746
+      ],
+      "fps": 42.49,
+      "p50": 16.9,
+      "p95": 33.6,
+      "p99": 50.1,
+      "frames": 850,
+      "sizes": [
+        "1327x746",
+        "1208x679",
+        "1088x612",
+        "1141x642",
+        "1194x671"
+      ]
+    },
+    {
+      "version": "before",
+      "mode": "high",
+      "run": 3,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "High · Tinggi",
+      "startSize": [
+        1366,
+        768
+      ],
+      "fps": 53.14,
+      "p50": 16.7,
+      "p95": 33.4,
+      "p99": 50.3,
+      "frames": 1063,
+      "sizes": [
+        "1243x699",
+        "1120x630",
+        "997x561",
+        "888x499",
+        "943x530"
+      ]
+    }
+  ]
+}

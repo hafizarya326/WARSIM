@@ -44,6 +44,7 @@ function target(){
 function hudRoom(){
  const small=W<660,short=H<515,phone=small||navigator.maxTouchPoints>0
  const messy=state.pcs.filter(p=>p.id>=0&&!p.left).length
+ if(training)return tutorialHUD(phone,short)
  const top=topBar(small,short,phone,messy)
  if(mode==='room'&&zone()==='warnet'&&camera.z>=.4){
   const pins=[]
@@ -86,14 +87,14 @@ function hudRoom(){
   }
  }else if(messy>0){desc='Ada '+messy+' meja kotor. Dekati PC bertanda merah.'}
  if(zone()!=='warnet'){
-  action='home';cap='Jalan ke warnet';desc=locationName()+'   /   Toko di seberang taman'
+  action='home';cap='Jalan ke warnet';desc=locationName()+'   /   '+period(state).clock+(camera.z<31&&H>=580?'   •   Pilih ruko di peta':'')
  }
  if(zone()==='toko'){
   const n=tgt.startsWith('rack')?Number(tgt.slice(4)):-1
   action='act';cap=n>=0?'Lihat '+components[n]:tgt==='checkout'?'Bayar di kasir':'Petunjuk toko'
   desc=n>=0?'Rak '+components[n]+'   /   '+count(state.stock.slice(3*n,3*n+3))+' di gudang':tgt==='checkout'?'Reno    /    '+rp(total(state.cart)):'Dekati rak atau pilih tujuan.'
  }
- if(guide){cap='Stop jalan';desc=guide.dest&&!guide.back?'Berjalan di toko':guide.back?'Menuju kasir warnet':'Menuju Toko Rakit PC';action='walkto';on=true}
+ if(guide){cap='Stop jalan';desc=guide.bay!==undefined?'Menuju '+bays[guide.bay][0]:guide.dest&&!guide.back?'Berjalan di toko':guide.back?'Menuju kasir warnet':'Menuju Toko Rakit PC';action='walkto';on=true}
  const ticket=near&&hasPC&&!state.auto&&!state.arrive&&!guide
  bottomBar(phone,short,action,cap,desc,on,ticket?o:null)
  if(!near){dot(W/2,H/2,3.5,deep);dot(W/2,H/2,2,milk)}
@@ -132,7 +133,7 @@ function cashDesk(){
   text([small?'Tagihan '+o.who:'Tagihan','Diterima','Di tangan'][i],x+(small?10:16),81,small?13:14,'#415558','left',col-18)
   text([rp(o.price),rp(o.paid),rp(sum)][i],x+(small?10:16),109,small?18:24,i===2?'#006556':deep,'left',col-(small?16:26))
  }
- const info=alert?notice:showHint?'Kembalian yang benar  '+rp(o.paid-o.price):'Pilih pecahan. Ketuk lagi untuk menambah.'
+ const info=alert?notice:showHint?rp(o.paid)+' − '+rp(o.price)+' = '+rp(o.paid-o.price):training?sum===5000?'Pas! Tekan Enter atau Serahkan.':sum?'Kosongkan lalu pilih Rp5.000.':'Pilih Rp5.000 atau tekan angka 3.':'Pilih pecahan. Ketuk lagi untuk menambah.'
  text(info,w/2,154,small?14:15,alert?peach:showHint?gold:muted,'center',w-30)
  const cols=small?3:6,bw=(w-32-8*(cols-1))/cols,bh=small?85:88
  bills.forEach((b,i)=>{
@@ -217,7 +218,9 @@ function pauseMenu(){
  text(stored?'Progres tersimpan di browser ini.':'Penyimpanan tidak tersedia di browser ini.',19,sy+63,15,stored?aqua:peach,'left',wide?338:357)
  const x=wide?370:17,y=wide?29:297
  button('back','Lanjut bermain',x,y,364,48,gold)
- button('home','Kembali ke kasir',x,y+57,364,42,coal,milk)
+ button('home','Ke kasir',x,y+57,110,42,coal,milk)
+ button('options','Pengaturan',x+117,y+57,128,42,coal,aqua)
+ button('title','Menu awal',x+252,y+57,112,42,coal,milk)
  button('audio',soundOn?'Suara aktif':'Suara mati',x,y+108,178,43,coal,aqua)
  button('quality',qualityName(),x+187,y+108,177,43,coal,milk)
  button('probe',probe.result?'Ulang tes  ·  '+probe.result:'Tes HP 20 detik  ·  Warnet penuh',x,y+160,364,43,aqua)
@@ -227,13 +230,16 @@ function pauseMenu(){
 }
 function drawHud(){
  buttons=[];g.clearRect(0,0,W,H)
+ if(atFront())return
+ if(training)el('coach').hidden=mode!=='room'
  if(mode==='probe'){probeHud();return}
+ if(mode==='room')cityRain()
  if(mode==='cash'||mode==='room')chatting(state)
  if(mode==='cash')cashDesk()
- else if(mode==='bench'||mode==='ps')workPanel(mode==='ps')
+ else if(mode==='ps')psPanel()
  else if(mode==='goals'||mode==='service')operations()
  else if(mode==='backup')backupPanel()
- else if(mode==='inspect')inspectOverlay()
+ else if(inLab())inspectOverlay()
  else if(mode==='shop')business()
  else if(['map','shelf','stock','cart'].includes(mode))storeOverlay()
  else if(mode==='room')hudRoom()

@@ -2,8 +2,65 @@
 <head><meta charset="utf-8"><title>Sore.net 0.7 · Warnet Tycoon 3D</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>/* FONTS */
-html,body{margin:0;overflow:hidden;background:#132733;touch-action:none;overscroll-behavior:none;user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#world{image-rendering:auto}body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 42%,#26182726 100%),linear-gradient(#0e182629,transparent 18%,transparent 68%,#06192545)}#hud{z-index:1;cursor:crosshair;-webkit-tap-highlight-color:transparent}</style></head>
-<body><canvas id="world"></canvas><canvas id="hd" style="display:none"></canvas><canvas id="hud" aria-label="Simulator warnet. WASD bergerak, seret untuk melihat, E untuk interaksi dan R ke kasir."></canvas>
+html,body{margin:0;overflow:hidden;background:#132733;overscroll-behavior:none;user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#world{image-rendering:auto}body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 42%,#26182726 100%),linear-gradient(#0e182629,transparent 18%,transparent 68%,#06192545)}#hud{touch-action:none;z-index:1;cursor:crosshair;-webkit-tap-highlight-color:transparent}/* UI */</style></head>
+<body><canvas id="world"></canvas><canvas id="hd" style="display:none"></canvas><canvas id="hud" tabindex="-1" aria-label="Simulator warnet. WASD bergerak, seret untuk melihat, E untuk interaksi dan R ke kasir."></canvas>
+<main id="front" data-screen="loading">
+<section id="loading" aria-live="polite">
+ <strong>Sore<span>.net</span></strong>
+ <progress id="meter" value="0" max="1"></progress>
+ <div><span id="loadText">Memulai</span><b id="percent">0%</b></div>
+ <button id="retry" hidden>Muat ulang</button>
+</section>
+<section id="title" hidden>
+ <div class="location"><i></i> Gang Melati <b>/</b> 17.02 WIB</div>
+ <div class="identity">
+  <svg viewBox="0 0 128 92" aria-hidden="true">
+   <defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#ff7663"/></linearGradient></defs>
+   <path fill="url(#sun)" d="M10 57a54 54 0 0 1 108 0Zm-7 5h122l-6 8H9Zm13 13h96l-9 6H25Zm19 11h58l-9 4H44Z"/>
+  </svg>
+  <h1>Sore<span>.net</span></h1>
+ </div>
+ <p class="subtitle">Simulator warnet</p>
+ <nav aria-label="Menu utama">
+  <button id="continue" hidden>Lanjutkan permainan <span>→</span></button>
+  <button id="newGame"><b id="newLabel">Permainan baru</b><span>＋</span></button>
+  <button id="learn">Tutorial interaktif <span>↗</span></button>
+  <button id="options">Pengaturan <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></svg></button>
+ </nav>
+ <small id="balance" role="status"></small>
+ <div class="version">SORE.NET &nbsp; / &nbsp; v0.7</div>
+</section>
+<section id="confirm" role="dialog" aria-labelledby="question" hidden>
+ <h2 id="question">Mulai dari awal?</h2>
+ <p>Permainan baru akan mengganti simpanan di browser ini. Untuk mencadangkan progres, lanjutkan permainan lalu pilih Jeda dan Simpanan.</p>
+ <footer><button id="cancelNew">Batal</button><button id="acceptNew" class="primary">Mulai baru</button></footer>
+</section>
+<section id="settings" role="dialog" aria-labelledby="settingsTitle" hidden>
+ <header><h2 id="settingsTitle">Pengaturan</h2><small id="device"></small></header>
+ <h3>Grafis</h3>
+ <div class="fields">
+ <label>Preset<select id="preset"><option value="auto">Auto Detect</option><option value="potato">Potato</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+ <label>Batas FPS<select id="fps"><option>24</option><option>30</option><option>36</option><option>45</option><option>60</option><option>90</option></select></label>
+ <label>Skala render <output id="scaleValue"></output><input type="range" min="50" max="120" step="5" id="scale"></label>
+ <label>Bayangan<select id="shadow"><option value="0">Mati</option><option value="1">Rendah</option><option value="2">Sedang</option><option value="3">Tinggi</option><option value="4">Ultra</option></select></label>
+ <label>Anti-aliasing<select id="aa"><option value="0">Mati</option><option value="1">Tepi halus</option><option value="2">Tepi + MSAA</option></select></label>
+ <label>Tekstur<select id="texture"><option value="0">Hemat</option><option value="1">Sedang</option><option value="2">Detail</option></select></label>
+ <label>Keramaian kota<select id="density"><option value="0">Sepi</option><option value="1">Sedang</option><option value="2">Ramai</option></select></label>
+ <label>Resolusi dinamis<input type="checkbox" id="dynamic"></label>
+ <label>Refleksi<input type="checkbox" id="reflections"></label>
+ <label>Bloom<input type="checkbox" id="bloom"></label>
+ </div>
+ <small id="limits"></small>
+ <h3>Audio &amp; kontrol</h3>
+ <div class="fields">
+ <label>Suara<input type="checkbox" id="audioEnabled"></label>
+ <label>Volume <output id="volumeValue"></output><input id="volume" min="0" max="100" type="range"></label>
+ <label>Sensitivitas kamera <output id="sensitivityValue"></output><input id="sensitivity" min="25" max="200" step="5" type="range"></label>
+ </div>
+ <footer><button id="cancelOptions">Batal</button><button class="primary" id="applyOptions">Terapkan</button></footer>
+</section>
+</main>
+<aside id="coach" hidden><div aria-live="polite"><b id="stage"></b><span id="tip"></span></div><button id="leave">Keluar</button></aside>
 <script>
 (()=>{
 'use strict';

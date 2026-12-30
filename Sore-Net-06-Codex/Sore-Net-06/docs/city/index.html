@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jl. Kenanga · Sore.net 0.7</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101221;color:#fff6ed;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1180px,95%);margin:2.4vh auto}
+header,nav,figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:.48rem}
+header,figcaption{justify-content:space-between}
+h1{margin:.2em 0;font-size:clamp(22px,3.4vw,40px);letter-spacing:-.04em}
+a{color:#75e6d3}
+small{color:#ffca81;letter-spacing:.16em;font-weight:750}
+figure{margin:12px 0}
+img{display:block;width:100%;max-height:68vh;object-fit:contain;border-radius:12px;background:#070915}
+button{min-height:40px;padding:6px 13px;border-radius:8px;border:1px solid #43475c;background:#22243b;color:white;cursor:pointer;font:inherit;font-weight:600}
+button[aria-pressed=true]{background:#ffc278;color:#141526}
+button:focus-visible,button:hover{outline:2px solid #83efe4}
+figcaption{margin-top:.65rem;color:#bcc4df}
+#desc{color:#fff}
+nav{margin-top:1em}
+</style>
+<main>
+<header><div><small>SORE.NET &nbsp; / &nbsp; 0.7 &nbsp; + &nbsp; PHASE 06</small><h1>Sehari di Jalan Kenanga</h1></div>
+<a href="../../Sore-Net-07.html">Mainkan Sore.net ↗</a></header>
+<figure>
+<img id="frame" src="senja.jpg" alt="Jalan Kenanga saat matahari terbenam" width="1366" height="768" style="height:auto">
+<figcaption><span id="desc" aria-live="polite"></span><span>Chrome · WebGL 2 · 1366 × 768</span></figcaption>
+</figure>
+<nav aria-label="Waktu dan lokasi"></nav>
+<p>Bandingkan siang, senja dan hujan dari kamera yang sama. Gunakan tombol panah untuk berpindah foto.</p>
+<a href="../PHASE_06_CITY_REPORT.md">Baca laporan pengembangan</a>
+</main>
+<script>
+const views=[
+ ['siang','Siang','13.00 · Deretan ruko di sisi utara jalan'],
+ ['senja','Senja','17.24 · Cahaya sore di antara kabel listrik dan pepohonan'],
+ ['hujan','Hujan','21.00 · Lampu jalan terpantul di aspal basah'],
+ ['ruko','Ruko','Rimbamart, warung Bu Ratih dan Garasi 08'],
+ ['motor','Pengendara','Motor berbelok menuju parkiran warnet'],
+ ['parkir','Parkir','Pelanggan berjalan dari sepeda motor ke pintu masuk'],
+ ['taman','Taman','Pancuran dan bangku Taman Melati'],
+ ['warung','Warung','Etalase makanan di Warung Bu Ratih'],
+ ['malam','Malam','Jalan menuju toko komputer'],
+ ['toko','Toko PC','Rak komponen dan meja kasir Reno'],
+ ['warnet','Warnet','Pulang ke Sore.net']
+]
+const nav=document.querySelector('nav'),photo=document.querySelector('#frame')
+let selected=1
+function show(n){
+ selected=(n+views.length)%views.length
+ const [key,,caption]=views[selected]
+ photo.src=key+'.jpg';photo.alt=caption
+ document.querySelector('#desc').textContent=caption
+ Array.from(nav.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===selected)))
+}
+views.forEach(([,name],i)=>{
+ const b=document.createElement('button')
+ b.textContent=name;b.onclick=()=>show(i);nav.append(b)
+})
+document.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key))show(selected+(e.key==='ArrowRight'?1:-1))
+})
+show(selected)
+</script>
+</html>

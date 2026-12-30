@@ -80,6 +80,7 @@ function lightPasses(gl,link){
   in vec2 uv;
   uniform sampler2D source;
   uniform sampler2D bloom;
+  uniform bool soften,glare;
   out vec4 color;
   void main(){
    vec2 d=1./vec2(textureSize(source,0));
@@ -105,6 +106,7 @@ function lightPasses(gl,link){
  // Edge-directed smoothing. Protect the centers of text strokes and flat surfaces.
  const compose=screenPass(`
   vec3 c=texture(source,uv).rgb;
+  if(soften){
   vec3 l=vec3(.25,.60,.15);
   float n=dot(l,texture(source,uv-vec2(0.,d.y)).rgb);
   float s=dot(l,texture(source,uv+vec2(0.,d.y)).rgb);
@@ -115,10 +117,12 @@ function lightPasses(gl,link){
   vec2 delta=dir*d*.77/max(edge,.001);
   vec3 along=(texture(source,uv+delta).rgb+texture(source,uv-delta).rgb)*.5;
   c=mix(c,along,.55*smoothstep(.045,.25,edge));
-  vec3 glow=texture(bloom,uv).rgb;
+  }
+  vec3 glow=glare?texture(bloom,uv).rgb:vec3(0.);
   color=vec4(c+glow*(1.-c)*.55,1.);
  `)
  gl.useProgram(compose);gl.uniform1i(gl.getUniformLocation(compose,'bloom'),2)
+ const soften=gl.getUniformLocation(compose,'soften'),glare=gl.getUniformLocation(compose,'glare')
  function fullscreen(program,source){
   bind(0,source.tex);gl.useProgram(program);gl.drawArrays(gl.TRIANGLES,0,3)
  }
@@ -153,9 +157,13 @@ function lightPasses(gl,link){
   }
   gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST)
   const w=Math.ceil(sw/4),h=Math.ceil(sh/4)
-  small.begin(w,h);fullscreen(extract,scene)
-  blur.begin(Math.ceil(w/2),Math.ceil(h/2));fullscreen(spread,small)
-  back();bind(2,blur.tex);fullscreen(compose,scene)
+  if(video.bloom){
+   small.begin(w,h);fullscreen(extract,scene)
+   blur.begin(Math.ceil(w/2),Math.ceil(h/2));fullscreen(spread,small)
+  }
+  gl.useProgram(compose)
+  gl.uniform1i(soften,video.aa>0);gl.uniform1i(glare,video.bloom)
+  back();bind(2,video.bloom?blur.tex:scene.tex);fullscreen(compose,scene)
  }
- return {begin,finish}
+ return {begin,finish,msaa:!!aa}
 }

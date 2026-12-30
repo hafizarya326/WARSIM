@@ -1,5 +1,7 @@
 // Only the renderer reads these settings. The simulation clock and save v4 are unchanged.
 const profiles={
+ potato:{pixels:355000,shadow:1,fps:30,floor:.68,taps:0},
+ ultra: {pixels:3100000,shadow:1536,fps:60,floor:.65,taps:9},
  low:   {pixels:520000, shadow:384, fps:36, floor:.72, taps:1},
  medium:{pixels:990000, shadow:768, fps:45, floor:.69, taps:4},
  high:  {pixels:2100000,shadow:1024,fps:60, floor:.65, taps:9}
@@ -30,22 +32,24 @@ function scaleAfterWindow(q,current,mean,fast){
 }
 let fastWindows=0
 let preferred='medium',renderScale=1,deadline=0,sampleTime=0,samples=0
-function profile(){return profiles[lowSpec?'low':preferred]}
+function profile(){return profiles[preferred]}
 function resetBudget(){
  renderScale=1;deadline=sampleTime=samples=fastWindows=0
 }
 function renderDue(stamp,prev){
- const gap=1000/profile().fps
+ const gap=1000/video.fps
  if(!prev||stamp>deadline+gap)deadline=stamp
  if(stamp+.8<deadline)return false
  deadline+=gap
  return true
 }
 function adaptResolution(dt){
+ if(!video.dynamic)return false
  if(dt<=0||dt>.25){samples=sampleTime=fastWindows=0;return false}
  sampleTime+=dt;samples++
  if(sampleTime<1.25)return false
- const {scale:value,fast}=scaleAfterWindow(profile(),renderScale,1000*sampleTime/samples,fastWindows)
+ const q=profile().fps===video.fps?profile():{...profile(),fps:video.fps}
+ const {scale:value,fast}=scaleAfterWindow(q,renderScale,1000*sampleTime/samples,fastWindows)
  fastWindows=fast
  samples=sampleTime=0
  if(Math.abs(value-renderScale)<.001)return false

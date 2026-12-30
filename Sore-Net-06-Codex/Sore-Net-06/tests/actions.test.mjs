@@ -9,7 +9,7 @@ function game(w,h,extras={}){
  const canvas={getContext:()=>ctx,style:{},addEventListener:on}
  const document={getElementById:()=>canvas,createElement:()=>canvas,addEventListener:on}
  const api=Function('document','window','localStorage','requestAnimationFrame','navigator',code+
-  '\nreturn {read:()=>({state,mode,camera,buttons,notice,money,time,probe,soundOn,lowSpec}),step,stopProbe,advanceProbe,shout,fx};')(document,{innerWidth:w,innerHeight:h,addEventListener:on,...extras},{getItem:()=>null,setItem:noop},noop,{maxTouchPoints:0})
+  '\nreturn {read:()=>({state,mode,camera,buttons,notice,money,time,probe,soundOn,lowSpec}),step,stopProbe,advanceProbe,shout,fx,directions,collides,seats,machine,screenImage,art};')(document,{innerWidth:w,innerHeight:h,addEventListener:on,...extras},{getItem:()=>null,setItem:noop},noop,{maxTouchPoints:0})
  function click(id){
   const b=api.read().buttons.find(b=>b.id===id)
   assert.ok(b,'Tombol tidak ditemukan '+id)
@@ -173,3 +173,37 @@ for(const [w,h] of [[390,844],[740,360],[1366,768]]){
   assert.equal(read().state.cash,13000)
  })
 }
+
+test('Jalur otomatis dari luar mencapai seluruh meja, bengkel, sofa dan kasir',()=>{
+ const {read,directions,collides,seats,machine}=game(720,480)
+ const {state,camera}=read()
+ state.pcs=seats.map(()=>machine())
+ state.hired=[true,true]
+ Object.assign(camera,{x:0,z:13})
+ for(const [x,z] of [...seats.map(([x,z])=>[x,z-2.34]),[-4.5,9],[4.5,9],[0,-1]]){
+  const path=directions(x,z)
+  assert.ok(path.length,'Jalur tidak ditemukan '+[x,z])
+  for(let k=1;k<path.length;k++){
+   const [a,b]=path[k-1],[u,v]=path[k]
+   for(let j=1;j<=8;j++)assert.equal(collides(a+(u-a)*j/8,b+(v-b)*j/8),false)
+  }
+  const [u,v]=path.at(-1)
+  assert.ok(Math.hypot(x-u,z-v)<.2)
+ }
+})
+test('Layar PC memprioritaskan servis, kebersihan, komponen kosong dan boot',()=>{
+ const {screenImage,art,machine}=game(720,480)
+ const pc=machine()
+ assert.equal(screenImage(pc),art.arcade)
+ pc.power=4.2
+ assert.equal(screenImage(pc),art.startup[0])
+ pc.parts[1]=-1
+ assert.equal(screenImage(pc),art.off)
+ pc.id=1
+ assert.equal(screenImage(pc),art.clean)
+ pc.fault='PSU'
+ assert.equal(screenImage(pc),art.fix)
+ const images=[0,1,2,3].map(id=>screenImage({...machine(),id,left:20,age:5}))
+ assert.ok(images.every(Boolean))
+ assert.equal(new Set(images).size,4)
+})

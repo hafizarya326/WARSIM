@@ -1,3 +1,59 @@
+# 0.7 · Phase 07 — Menu, tutorial dan pengujian akhir · 31 Desember 2026
+
+[Mainkan Sore.net](../Sore-Net-07.html) · [Galeri 18 foto](final/index.html) · [Laporan pengujian dan performa](PHASE_07_FINAL_REPORT.md)
+
+- Menu awal memiliki indikator pemuatan, **Lanjutkan permainan**, konfirmasi sebelum mengganti simpanan dan **Tutorial interaktif**. Latihan berlangsung terpisah dari progres utama. Layani Raka, ikuti rute ke toko, pilih satu dari lima rak, ambil komponen dan bayar di kasir hingga barang masuk gudang latihan.
+- **Pengaturan** tersedia dari menu awal dan jeda. Pilih Auto Detect, Potato, Low, Medium, High atau Ultra jika didukung. Atur batas FPS, skala render, resolusi dinamis, efek, keramaian, volume dan sensitivitas. HUD dan laci menyesuaikan layar. Pengaturan perangkat terpisah dari simpanan v4. Impor memeriksa data lama dan hasil migrasi.
+- **97/97 tes Node lulus.** Build HTML mandiri 919.091 byte identik dengan `dist/index.html`. Chrome offline lulus untuk kasir, tutorial keyboard dan sentuh, rotasi saat pembayaran, pergantian tab, konfirmasi, impor dan ekspor JSON, simpanan v0.6, pegawai, PC, PS, kota dan fallback Canvas. Seluruh 18 foto galeri dapat dibuka.
+- [Uji sesi 15 menit](final/soak.json) pada build awal Phase 07 mencapai 51 transaksi, 47 meja dibersihkan dan delapan perbaikan. Semua 17 sampel simpanan valid dan WebGL tidak melaporkan galat. Perubahan tutorial dan validasi impor setelah sesi dimulai diuji pada build akhir lewat Chrome dan tes Node.
+- **54 tur performa** dengan tiga putaran delapan detik per kondisi. Pada Intel Iris Plus, median desktop Low 35,95, Medium 43,72, High 50,80 dan Ultra 46,18 FPS. Auto Detect memilih Medium di desktop (43,81 FPS), Low di emulasi sentuh (35,38 FPS) dan Potato tanpa WebGL (29,65 FPS). Disarankan Medium di laptop uji karena 1% low lebih baik daripada High dan Ultra. HP fisik, Firefox, Safari serta penilaian suara langsung belum diuji.
+
+# 0.7 · Phase 06 — Kota dan suasana Jalan Kenanga · 31 Desember 2026
+
+[Mainkan Sore.net](../Sore-Net-07.html) · [Galeri 11 foto](city/index.html) · [Laporan kota, pengujian dan performa](PHASE_06_CITY_REPORT.md)
+
+- **M** memandu pemain berjalan kaki dari warnet melalui Taman Melati menuju Toko Rakit PC dan kembali. Pilih Kos, Warung, Mart, Bengkel atau Kopi di peta luar ruang untuk mengunjungi ruang depan ruko di seberang Jalan Kenanga. Peta disembunyikan di layar pendek. Gunakan stik atau WASD untuk berjalan manual.
+- Jalan mendapat drainase, marka, kabel, lampu dan parkiran. Pengendara berhelm parkir dan masuk antrean kasir. Mobil dan motor mengerem di penyeberangan. Di taman ada dedaunan, burung, pengunjung, lampu dan air mancur. Awan bergerak, hujan ringan dan aspal basah melengkapi siklus cahaya.
+- Web Audio mengikuti jarak dan arah kamera. Ucapan bahasa Indonesia memakai suara lokal jika tersedia, dengan gumaman sintetis sebagai cadangan. Ruang depan ruko bisa dikunjungi tanpa transaksi tambahan. Ekonomi dan simpanan v4 tetap.
+- 90/90 tes lulus. Build mandiri 891.148 byte identik dengan `dist/index.html`. Uji browser meliputi perjalanan dua arah, lima ruko, peta dengan mouse dan simulasi sentuh, antrean pengendara, kanal audio, sorakan, simpanan v0.6, mode offline dan fallback Canvas.
+- Satu tur 20 detik per preset dan area di Intel Iris Plus. Rata-rata indoor Low 35,91, Medium 44,89 dan High 56,34 FPS. Outdoor 35,99, 44,99 dan 59,44 FPS. Uji fisik iQOO Z9 5G, sesi panjang dan penilaian suara dengan headphone masih terbuka.
+
+# 0.7 · Phase 05 — PS Lounge dan simulasi PC · 31 Desember 2026
+
+[Mainkan Sore.net](../Sore-Net-07.html) · [Galeri 33 foto](hardware/index.html) · [Laporan perangkat, pengujian dan performa](PHASE_05_HARDWARE_REPORT.md)
+
+- Lounge mendapat TV 65 inci, konsol dan dua stik orisinal, soundbar, subwoofer, jam, timer sewa, rak game, partisi, meja samping dan sofa berjahit. Tekan **P** untuk melihat lounge. Saat ada sewa, **Tonton** menjalankan jam usaha. Gol, gerak tangan pemain, papan skor dan servis stik mengikuti sisa waktu pertandingan.
+- Hemat, Standar dan Gaming memiliki monitor, casing, pendingin dan periferal berbeda. Modal dan tarif per jam tetap Rp30.000/Rp4.000, Rp45.000/Rp5.000 dan Rp75.000/Rp8.000. **I** membuka inspeksi 3D dan **T** membuka perakitan. Seret, gulir atau cubit untuk mengatur kamera. **O** membuka panel, **X** mengurai komponen, **R** mengatur ulang kamera.
+- Kelima jenis komponen mengikuti stok gudang. Bagian yang dilepas atau diganti masuk kembali ke gudang. Simpanan v4 mendukung atribut opsional kondisi pasta dan kabel. Perawatan gratis memengaruhi tampilan serta indikator suhu simulasi. Perhitungan harga dan upah tetap.
+- 85/85 tes lulus. Build mandiri 867.319 byte identik dengan `dist/index.html`. Browser lulus untuk mouse, simulasi sentuh, pembelian, perakitan, pergantian komponen, boot, dua rental dengan satu servis stik dan pendapatan Rp24.000, muat ulang, data v0.6 dan fallback Canvas.
+- Tiga tur 20 detik per mode di i5-1035G7 dan Intel Iris Plus. Median Low 35,91 FPS, Medium 43,89 FPS, High 55,14 FPS. TV kini bergerak selama tur. P99 High 50,1 ms. Profil lonjakan, sesi panjang dan uji iQOO Z9 5G fisik masih terbuka.
+
+# 0.7 · Phase 04 — Karakter dan animasi · 30 Desember 2026
+
+[Mainkan Sore.net](../Sore-Net-07.html) · [Bandingkan 19 pasang foto](characters/index.html) · [Laporan karakter, pengujian dan performa](PHASE_04_CHARACTER_REPORT.md) · [Model dan asal aset](../assets/README.md)
+
+- Melanjutkan checkpoint lokal Phase 03. Raka dan 11 pelanggan lain, Dini, Bimo serta penjual komputer memakai GLB orisinal dengan 22 sendi di ketiga preset WebGL 2. Klip napas, gerak prosedural, IK tangan dan kaki, skinning di GPU, LOD dan penyaringan berdasarkan bidang pandang sudah aktif. Canvas mempertahankan model sederhana.
+- Sembilan status mengikuti tiket dari pintu masuk sampai pulang. Pelanggan menjaga jarak di lorong, datang bersama teman, memakai HP, menyerahkan uang, duduk, memainkan PC atau PS dan merespons gangguan. Dini dan Bimo berpindah antara pekerjaan, istirahat dan posnya. Ekonomi dan simpanan v4 dipertahankan.
+- 80/80 tes lulus. Validator GLB melaporkan 0 kesalahan dan 0 peringatan. Build mandiri 836.433 byte identik dengan `dist/index.html`. Playtest Chrome mencakup 15 orang di warnet, transaksi, antrean, gangguan PC, keluar dari kursi, pembersihan, tiga viewport, pemuatan data v0.6 dan fallback Canvas.
+- Tiga tur 20 detik per mode dan per build di i5-1035G7 dengan Intel Iris Plus. Median FPS Phase 03 → 04 pada Low 35,99 → 35,99, Medium 44,85 → 44,79 dan High 55,19 → 55,79. Median P99 High naik dari 34,0 ke 49,1 ms. Profil lonjakan, uji iQOO Z9 5G fisik, kontak jari individual dan pengambilan headset dari penyangga masih terbuka.
+
+# 0.7 · Phase 03 — Premium Gaming Cafe · 30 Desember 2026
+
+[Mainkan Sore.net](../Sore-Net-07.html) · [Galeri 14 foto dan lima pembanding](interior/index.html) · [Laporan interior, pengujian dan performa](PHASE_03_INTERIOR_REPORT.md)
+
+- Melanjutkan checkpoint lokal Phase 02. Konter melengkung, layar billing, enam pecahan, printer, bar kopi, kulkas kaca dan ruang tunggu sudah terpasang. Area PC mendapat monitor berlengan, partisi, kabel, headset, nomor meja dan empat aktivitas di layar. Plafon bertingkat, AC, ventilasi, poster orisinal dan panel akustik melengkapi ruangan.
+- Pelanggan masuk dari samping kursi PC yang bergeser dan bergantian melewati bagian depan sofa PS. Batas furnitur dan jalur otomatis diperbarui. Ekonomi, durasi transaksi, simpanan v4, pencahayaan, material dan fallback Canvas tetap didukung.
+- 70/70 tes lulus. Build mandiri 259.487 byte identik dengan `dist/index.html`. Chrome offline lulus pada tiga viewport, termasuk simulasi sentuh, transaksi, kunjungan ke PC 06, PS, pemeriksaan simpanan lama dan fallback WebGL ke Canvas.
+- Tiga tur 20 detik per preset pada i5-1035G7 dan Intel Iris Plus menghasilkan median Low 34,29 FPS, Medium 39,46 FPS dan High 45,04 FPS. High pernah mencapai 44,84 FPS dengan median P99 83,7 ms. Uji iQOO Z9 5G fisik, profil lonjakan waktu frame dan tabrakan antarkarakter saat banyak pelanggan berpapasan masih terbuka.
+
+# 0.7 · Phase 02 — Material & Texture HD · 30 Desember 2026
+
+[Bandingkan tujuh sudut kamera](materials/index.html) · [Laporan material, asal aset dan benchmark](PHASE_02_MATERIAL_REPORT.md)
+
+- Dari checkpoint lokal `b00c92c`, HTML mandiri `Sore-Net-07.html` kini memakai delapan material prosedural, PBR hibrida, atlas 1024 × 512 dengan mipmap, normal, roughness, metallic dan AO. Casing, jahitan pelapis, bantalan, meja dan panel akustik mendapat detail jarak dekat. Pencahayaan Phase 01, fallback Canvas, ekonomi dan simpanan v4 dipertahankan.
+- 57/57 tes lulus. Build identik dengan `dist/index.html`. Chrome offline lulus pada tiga viewport, termasuk transaksi dan PS. Uji tambahan memeriksa data lama, pergantian kualitas, rute toko serta kehilangan konteks WebGL.
+- Tiga tur 20 detik per preset di setiap fase pada i5-1035G7 dan Intel Iris Plus. Median FPS Phase 01 → Phase 02 untuk Low 35,41 → 35,61, Medium 42,49 → 42,04, High 53,14 → 50,74. P99 High naik dari 50,3 menjadi 66,9 ms. Pantulan bersifat analitis. Profil lonjakan waktu frame dan uji fisik iQOO Z9 5G masih terbuka.
+
 # 0.7 · Phase 01 — Lighting Overhaul · 30 Desember 2026
 
 Buka `Sore-Net-07.html` untuk bermain offline. [Laporan lengkap](PHASE_01_LIGHTING_REPORT.md) · [Bandingkan v0.6 dan v0.7](lighting/index.html)

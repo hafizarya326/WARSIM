@@ -2,13 +2,12 @@
 const fallback=document.getElementById('world'),view=fallback.getContext('2d',{alpha:false})
 const gpuCanvas=document.getElementById('hd')
 let gpu=null,studio=null,screen=fallback,forceHD=false
-try{gpu=createStudio(gpuCanvas)}catch(e){console.warn('WebGL tidak tersedia. Menggunakan Canvas.',e)}
-try{
- forceHD=localStorage.getItem('sore-gpu')==='on'
- if(localStorage.getItem('sore-quality')==='high')preferred='high'
-}catch{}
+function initDevice(){
+ try{gpu=createStudio(gpuCanvas)}catch(e){console.warn('WebGL tidak tersedia. Menggunakan Canvas.',e)}
+ configureDevice()
+}
 function renderer(){
- studio=gpu&&(!gpu.softGPU||forceHD&&!lowSpec)?gpu:null
+ studio=gpu&&(!gpu.softGPU||forceHD)?gpu:null
  screen=studio?gpuCanvas:fallback
  if(fallback!==gpuCanvas){
   fallback.style.display=studio?'none':'block'
@@ -16,28 +15,14 @@ function renderer(){
  }
  staticShot=null
 }
-function qualityName(){
- if(studio)return lowSpec?'Low · Hemat':preferred==='high'?'High · Tinggi':'Medium · Sedang'
- return lowSpec?'Grafis hemat':gpu?'Otomatis · Canvas':'Canvas'
-}
-function qualityCycle(){
- if(gpu?.softGPU){
-  if(lowSpec){forceHD=true;lowSpec=false}
-  else if(forceHD)forceHD=false
-  else lowSpec=true
- }else if(gpu){
-  if(lowSpec){lowSpec=false;preferred='medium'}
-  else if(preferred==='medium')preferred='high'
-  else lowSpec=true
- }else lowSpec=!lowSpec
- try{localStorage.setItem('sore-quality',lowSpec?'low':preferred);localStorage.setItem('sore-gpu',forceHD?'on':'off');localStorage.setItem('sore-low',lowSpec?'on':'off')}catch{}
-}
-if(gpu)gpuCanvas.addEventListener('webglcontextlost',e=>{
- e.preventDefault();gpu=null;resize();renderWorld(state);drawHud()
+gpuCanvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();gpu=null;configureDevice();resize()
+ if(mode!=='loading'){refreshView();note('WebGL terputus. Mode Canvas aktif.')}
 })
 const hud=document.getElementById('hud'),g=hud.getContext('2d')
 const PI=Math.PI, sin=Math.sin, cos=Math.cos
 const camera={x:0,y:1.64,z:-1.22,yaw:0,tilt:.157}
+let lensX=0,lensY=0
 let W,H,sw,sh,focus,frame,pixels,depth,sx,cx,sp,cp
 const palette=new Map()
 function rgba(hex,f=1){
@@ -56,16 +41,17 @@ function resize(){
  worldSize()
 }
 function worldSize(){
+ staticShot=null
  if(studio){
   const dpr=Math.min(2,window.devicePixelRatio||1),budget=movingQuality&&studio.softGPU?580000:profile().pixels
-  const sc=renderScale*Math.min(dpr,1920/W,(H>W?1920:1440)/H,Math.sqrt(budget/(W*H)))
-  sw=screen.width=Math.round(W*sc);sh=screen.height=Math.round(H*sc)
+  const sc=renderScale*Math.min(dpr*video.scale/100,2048/W,(H>W?2048:1536)/H,video.scale/100*Math.sqrt(budget/(W*H)))
+  sw=screen.width=Math.max(1,Math.round(W*sc));sh=screen.height=Math.max(1,Math.round(H*sc))
   focus=Math.min(sh*.782,sw*.935)
   return
  }
  const budget=movingQuality?201000:850000
- const sc=(lowSpec?.68:1)*Math.min(1.35,1270/W,880/H,Math.sqrt(budget/(W*H)))
- sw=screen.width=Math.round(W*sc);sh=screen.height=Math.round(H*sc)
+ const sc=renderScale*video.scale/100*(lowSpec?.68:1)*Math.min(1.35,1270/W,880/H,Math.sqrt(budget/(W*H)))
+ sw=screen.width=Math.max(1,Math.round(W*sc));sh=screen.height=Math.max(1,Math.round(H*sc))
  focus=Math.min(sh*.782,sw*.935)
  frame=view.createImageData(sw,sh);pixels=new Uint32Array(frame.data.buffer);depth=new Float32Array(sw*sh)
 }
@@ -80,18 +66,24 @@ function begin3(){
  if(studio)return
  pixels.fill(rgba('#ffc586'));depth.fill(0)
 }
+// Off-axis projection keeps vertical edges straight beside or above the tool panel.
+// Pixel offsets use the render buffer, even when the HUD has a different DPI.
+function frameLens(x=W/2,y=H/2,f=null){
+ lensX=(x/W-.5)*sw;lensY=(y/H-.5)*sh
+ focus=f===null?Math.min(sh*.782,sw*.935):f*sw/W
+}
 function loc(x,y,z){
  const a=x-camera.x,b=y-camera.y,c=z-camera.z,d=a*sx+c*cx
  return [a*cx-c*sx,b*cp+d*sp,d*cp-b*sp]
 }
 // Reject only objects whose entire bounding sphere misses the view.
 function visible(x,y,z,r){
- const [u,v,d]=loc(x,y,z),h=sw/(focus*2),k=sh/(focus*2)
+ const [u,v,d]=loc(x,y,z),h=(sw*.5+Math.abs(lensX))/focus,k=(sh*.5+Math.abs(lensY))/focus
  return d+r>.12&&Math.abs(u)<d*h+r*Math.sqrt(1+h*h)&&Math.abs(v)<d*k+r*Math.sqrt(1+k*k)
 }
 function project(x,y,z){
  const [a,b,d]=loc(x,y,z)
- return d<.12?null:[W*(.5+a/d*focus/sw),H*(.5-b/d*focus/sh),d]
+ return d<.12?null:[W*(.5+(lensX+a/d*focus)/sw),H*(.5+(lensY-b/d*focus)/sh),d]
 }
 function triangle(A,B,C,color,img){
  const x0=A[0],x1=B[0],x2=C[0],y0=A[1],y1=B[1],y2=C[1]
@@ -145,7 +137,7 @@ function face(a,b,c,d,color,img=null){
  if(out.length<3)return
  for(let j=0;j<out.length;j++){
   const p=out[j],q=1/p[2]
-  out[j]=[sw*.5+p[0]*focus*q,sh*.5-p[1]*focus*q,q,p[3]*q,p[4]*q]
+  out[j]=[sw*.5+lensX+p[0]*focus*q,sh*.5+lensY-p[1]*focus*q,q,p[3]*q,p[4]*q]
  }
  for(let j=2;j<out.length;j++)triangle(out[0],out[j-1],out[j],color,img)
 }
@@ -154,7 +146,7 @@ function box(x,y,z,w,h,d,c,a=0){
  const co=cos(a),si=sin(a),u=w*.5,v=h*.5,f=d*.5
  const p=(i,j,k)=>loc(x+i*co-k*si,y+j,z+i*si+k*co)
  const [l,t,b]=loc(x,y,z),rad=(w+h+d)*.5
- if(b+rad<.055||Math.abs(l)>(b+rad)*sw*.5/focus+rad||Math.abs(t)>(b+rad)*sh*.5/focus+rad)return
+ if(b+rad<.055||Math.abs(l)>(b+rad)*(sw*.5+Math.abs(lensX))/focus+rad||Math.abs(t)>(b+rad)*(sh*.5+Math.abs(lensY))/focus+rad)return
  const e=(camera.x-x)*co+(camera.z-z)*si,m=-(camera.x-x)*si+(camera.z-z)*co
  const A=p(-u,v,-f),B=p(u,v,-f),C=p(u,-v,-f),D=p(-u,-v,-f)
  const E=p(-u,v,f),F=p(u,v,f),G=p(u,-v,f),I=p(-u,-v,f)
@@ -182,8 +174,8 @@ function label(t,bg,fg,w=384,h=96){
  })
 }
 
-function roundBox(x,y,z,w,h,d,c,r=.03,a=0,b=0,shine=.56){
- if(studio)studio.solid(x,y,z,w,h,d,c,a,b,r,shine)
+function roundBox(x,y,z,w,h,d,c,r=.03,a=0,b=0,shine=.56,mat=0){
+ if(studio)studio.solid(x,y,z,w,h,d,c,a,b,r,shine,mat)
  else box(x,y,z,w,h,d,c,a)
 }
 function neon(x,y,z,w,h,d,c,a=0){
