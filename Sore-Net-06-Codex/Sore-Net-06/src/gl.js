@@ -37,61 +37,182 @@ function createStudio(canvas){
  precision highp float;
  in vec3 P;in vec3 N;in vec4 paint;in vec2 uv;
  uniform vec3 eye;
- uniform float night;
+ uniform vec2 shift;
+ uniform float night,gold,texel;
+ uniform int taps;
+ uniform vec4 monitors[6];
+ uniform vec3 lounge;
  uniform sampler2D image;
+ uniform highp sampler2DShadow sunMap;
  uniform int style;
  out vec4 frag;
+
+ // Read the highest caster along the ray in a 16 m square around the cafe.
+ float shade(vec3 p){
+  vec2 st=(p.xz+shift*p.y-vec2(0.,5.))/16.+.5;
+  float ref=1.-(p.y+.025+texel*7.)*.2;
+  if(taps==1)return texture(sunMap,vec3(st,ref));
+  vec2 d=vec2(texel*1.15,texel*.55);
+  float sum=texture(sunMap,vec3(st+d,ref))+texture(sunMap,vec3(st-d,ref))
+           +texture(sunMap,vec3(st+vec2(-d.y,d.x),ref))+texture(sunMap,vec3(st+vec2(d.y,-d.x),ref));
+  if(taps==4)return sum*.25;
+  d*=1.8;
+  sum+=texture(sunMap,vec3(st,ref))+texture(sunMap,vec3(st+d.yx,ref))+texture(sunMap,vec3(st-d.yx,ref))
+       +texture(sunMap,vec3(st+vec2(-d.x,d.y),ref))+texture(sunMap,vec3(st+vec2(d.x,-d.y),ref));
+  return sum/9.;
+ }
+ // Project the west windows, mullions and top slats onto the actual receiving surface.
+ float windowSun(){
+  float rise=(P.x+5.88)/shift.x;
+  float height=P.y+rise;
+  float z=P.z-shift.y*rise;
+  float pane=abs(mod(z-2.60+1.53,3.06)-1.53);
+  float mask=smoothstep(1.48,1.62,height)*(1.-smoothstep(3.43,3.57,height));
+  mask*=smoothstep(1.07,1.23,z)*(1.-smoothstep(10.08,10.27,z));
+  mask*=smoothstep(.008,.098,pane)*(1.-smoothstep(1.395,1.53,pane));
+  mask*=1.-.68*smoothstep(3.10,3.19,height)*smoothstep(.4,.98,cos((height-3.455)*69.81));
+  return mask*(1.-night);
+ }
+ vec3 pointLight(vec3 delta,vec3 n,vec3 color,float falloff){
+  float r=dot(delta,delta);
+  return color*(.16+.84*max(dot(n,delta)*inversesqrt(r+.02),0.))/(1.+falloff*r);
+ }
+ vec3 grade(vec3 rgb){
+  // Filmic shoulder in approximate linear light. A little blue in the toe, warmer whites.
+  vec3 v=max(rgb,vec3(0.));
+  float y=dot(v,vec3(.23,.68,.09));
+  v=mix(vec3(y),v,.91);
+  vec3 x=v*v*.77;
+  vec3 film=sqrt((x*(2.51*x+.06))/(x*(2.43*x+.59)+.14));
+  return mix(min(v,vec3(1.)),film,.70)*vec3(1.018,1.,.993)+vec3(.008,.014,.029)*max(0.,1.-2.*y);
+ }
  void main(){
-  if(style==2){
+  if(style==2||style==6){
    vec2 r=2.*uv-1.;
-   float glow=max(0.,1.-dot(r,r));
-   frag=vec4(paint.rgb*pow(glow,3.)*paint.a,1.);return;
+   float radial=max(0.,1.-dot(r,r));
+   if(style==6){frag=vec4(vec3(0.),paint.a*radial*radial);return;}
+   frag=vec4(paint.rgb*radial*radial*radial*paint.a*.74,0.);return;
   }
-  if(style==1){
+  vec3 base=paint.rgb;
+  if(style!=0){
    vec4 t=texture(image,uv);
    if(t.a<.35)discard;
-   frag=vec4(t.rgb,1.); return;
-  }
-  if(paint.w>1.5){frag=vec4(paint.rgb,1.);return;}
+   base=t.rgb;
+   if(style==4){
+    // Regrade one continuous skyline so buildings do not pop at 19:00.
+    float sky=smoothstep(.27,.62,t.r);
+    vec3 noon=t.rgb*vec3(.88,1.04,1.04)+vec3(.02,.16,.23)*sky;
+    noon=mix(noon,vec3(.36,.68,.93)+.34*t.g,sky*(1.-smoothstep(.1,.58,uv.y)));
+    vec3 sunset=t.rgb*vec3(1.32,1.05,.93)+sky*vec3(.12,.045,.016);
+    float lights=smoothstep(.49,.76,max(t.g,t.b))*smoothstep(.43,.64,uv.y);
+    vec3 late=t.rgb*vec3(.22,.31,.56)+vec3(.01,.015,.07)+lights*t.rgb*1.32;
+    vec3 skyColor=mix(mix(noon,sunset,gold),late,night);
+    frag=vec4(grade(skyColor*1.14),sky*.48*(1.-night));return;
+   }
+   if(style==1||style==7){
+    float m=style==7?smoothstep(.53,.92,max(t.r,max(t.g,t.b))):0.;
+    frag=vec4(base,m);return;
+   }
+  }else if(paint.w>1.5){frag=vec4(paint.rgb,1.);return;}
   vec3 n=normalize(N),v=normalize(eye-P);
-  vec3 base=paint.rgb;
-  vec3 key=normalize(vec3(-.48,.8,-.64));
-  float diffuse=max(dot(n,key),0.);
-  float rim=pow(max(0.,1.-dot(n,v)),3.);
-  vec3 col=base*(.67+.45*diffuse+.12*n.y);
-  if(abs(P.x)<6.03&&P.z<12.01&&P.y<4.27){
-   float warm=1.-smoothstep(1.0,4.0,P.z);
-   float side=smoothstep(0.,5.9,abs(P.x));
-   vec3 hue=mix(vec3(.31,.59,1.),vec3(.74,.28,1.),smoothstep(-3.,3.,P.x));
-   float back=smoothstep(7.,11.6,P.z);
-   vec3 lamp=mix(hue,vec3(1.,.64,.38),warm*.77);
-   vec3 l=normalize(vec3(-.35,1.,-.7));
-   col=base*(vec3(.51,.52,.61)+.54*max(0.,dot(n,l))*vec3(1.16,1.04,.91)+.08*n.y);
-   col+=base*lamp*(.22+.1*side)*max(.0,n.y+.3);
-   float nd=max(0.,dot(n,normalize(vec3(sign(P.x),.42,.55))));
-   col+=hue*(.055*nd+.08*rim+(.18*side+.17*back)*rim);
-   col+=mix(vec3(.12,.15,.24),vec3(.27,.13,.061),warm)*pow(max(0.,dot(n,normalize(l+v))),28.)*paint.w;
-   col+=hue*pow(max(0.,dot(n,normalize(vec3(.6,1.,.4)+v))),22.)*.19*paint.w;
-   col*=.78+.22*smoothstep(.0,.5,P.y);
-   col*=1.-.12*night*(1.-warm);
-  }else{
-   col+=vec3(.058,.074,.114)*rim;
-   col*=1.-night*.18;
-   col=mix(col,vec3(.52,.66,.77),smoothstep(15.,56.,distance(P,eye))*.67);
+  if(style==5)n=-n;
+  vec3 l=normalize(vec3(-shift.x,1.,-shift.y));
+  float rim=pow(1.-clamp(dot(n,v),0.,1.),3.);
+  vec3 sun=mix(vec3(1.,.88,.68),vec3(1.22,.54,.22),gold);
+  if(abs(P.x)>6.03||P.z>12.01||P.z< -2.04||P.y>4.27){
+   vec3 ext=base*(.69+.12*n.y+.51*max(0.,dot(n,l))*sun)+vec3(.06,.08,.11)*rim;
+   ext*=mix(vec3(1.),vec3(.61,.68,.91),night);
+   frag=vec4(grade(mix(ext,vec3(.52,.66,.77)*(1.-night*.55),smoothstep(15.,56.,distance(P,eye))*.67)),0.);return;
   }
-  frag=vec4(col,1.);
+  float front=1.-smoothstep(1.3,4.1,P.z);
+  float side=abs(P.x);
+  vec3 strip=mix(vec3(.14,.67,1.),vec3(.83,.31,1.),smoothstep(-2.5,2.5,P.x));
+  vec3 warm=vec3(1.,.61,.30);
+  vec3 ambient=mix(vec3(.32,.31,.38),vec3(.64,.70,.88),n.y*.5+.5);
+  ambient*=mix(vec3(1.),vec3(.74,.79,.91),night);
+  float direct=windowSun();
+  float reach=1.-smoothstep(0.,6.,P.x+5.88);
+  float sunFacing=max(0.,dot(n,l));
+  float lit=shade(P+n*(.012+texel*6.));
+  vec3 bounce=sun*(.035+.24*reach)*(1.-night);
+  // Nearest ceiling crossbar, window trim and hanging bulbs.
+  float row=clamp((P.z-1.)/1.906,0.,5.);
+  float band=.93+.07*cos(row*6.283185);
+  vec3 bar=vec3(2.45,3.94,1.+1.906*row);
+  vec3 cool=mix(vec3(.82,.84,1.),strip,.36)*band;
+  vec3 lamps=pointLight(bar-P,n,cool,.21)+pointLight(bar*vec3(-1.,1.,1.)-P,n,cool,.21);
+  vec3 bulb=vec3(1.92,2.78,1.37);
+  lamps+=pointLight(bulb-P,n,warm,.57)+pointLight(vec3(-1.92,2.78,1.37)-P,n,warm,.57);
+  lamps+=pointLight(vec3(sign(P.x)*2.71,2.5,2.225)-P,n,warm*.76,.8)*smoothstep(0.,1.8,side);
+  lamps+=pointLight(vec3(sign(P.x)*5.74,1.41,P.z)-P,n,strip*.72,1.45)*smoothstep(1.,3.,side);
+  vec3 spill=vec3(0.);
+  if(P.z<3.7){
+   spill+=pointLight(vec3(1.16,1.48,.24)-P,n,vec3(.17,.54,.89),2.7);
+   spill+=pointLight(vec3(-.22,2.1,-.65)-P,n,vec3(.63,.47,.36),.28);
+   spill*=1.-smoothstep(1.95,3.7,P.z);
+  }
+  if(P.z>2.25&&P.y<2.8){
+   bool back=P.z>6.42;
+   int id=back?(P.x<0.?4:5):(P.x< -3.38?0:P.x<0.?1:P.x<3.38?2:3);
+   vec4 pc=monitors[id];
+   vec3 delta=vec3(pc.x-.16,1.31,pc.y-.12)-P;
+   vec3 led=id==0||id==3?vec3(.57,.25,1.):id==1||id==4?vec3(.10,.86,1.):vec3(1.,.24,.57);
+   vec3 screen=mix(led,vec3(.27,.92,.67),pc.w);
+   vec3 rgb=pointLight(delta,n,screen*pc.z,2.6);
+   rgb+=pointLight(delta+vec3(.16,-.66,-.48),n,led*(.65+.32*pc.z),3.8);
+   float edge=smoothstep(0.,.46,abs(P.z-6.42))*smoothstep(0.,.76,side);
+   if(!back)edge*=smoothstep(0.,.32,abs(side-3.38));
+   spill+=(rgb*edge+pointLight(vec3(4.56,1.9,11.33)-P,n,lounge,1.22))*
+     smoothstep(2.25,3.6,P.z)*(1.-smoothstep(2.15,2.8,P.y));
+  }
+  // Ambient occlusion from room boundaries and the floor. Local contacts use a separate pass.
+  float ao=(.70+.30*smoothstep(0.,.42,P.y))*(.68+.32*smoothstep(0.,.74,min(6.-side,12.-P.z)));
+  if(style==3)ao*=.83+.17*smoothstep(0.,.85,side);
+  vec3 light=(ambient+bounce+lamps*.83+spill)*ao*(.72+.28*lit);
+  light+=vec3(.24,.20,.17)*max(0.,-n.z)*(.5+night*.42);
+  light+=sun*(.38*sunFacing*(1.-night)*(.35+.65*lit)+direct*lit*(.19+1.58*sunFacing));
+  vec3 c=base*light;
+  float gloss=style==3?.54:paint.w;
+  c+=strip*(.068+.10*night)*rim+spill*(.13+.16*rim);
+  c+=sun*rim*(.13+.14*gold)*direct*lit;
+  c+=mix(strip,warm,front)*(.035+.14*rim)*max(0.,dot(n,normalize(vec3(.45*clamp(P.x,-1.,1.),.3,.6))));
+  c+=sun*gloss*(.08+.74*direct)*lit*pow(max(0.,dot(n,normalize(l+v))),20.);
+  bar.x*=sign(P.x);
+  c+=gloss*(lamps+.5*spill)*.38*pow(max(0.,dot(n,normalize(normalize(bar-P)+v))),24.)*smoothstep(0.,1.,side);
+  if(style==3){
+   c+=sun*direct*lit*(.13+.16*gold);
+   c+=strip*(.03+.12*night)*smoothstep(3.6,5.9,side);
+   // Broad grazing reflections of side strips on the satin tile.
+   if(P.y<.02){
+    vec2 reflected=P.xz-v.xz*(1.425/max(.08,v.y));
+    float dist=abs(abs(reflected.x)-5.74);
+    float band=1./(1.+dist*dist*2.7);
+    vec3 reflectedColor=mix(vec3(.10,.65,1.),vec3(.74,.23,1.),step(0.,reflected.x));
+    c+=reflectedColor*band*ao*(.065+.14*night)*(1.-smoothstep(8.,9.8,abs(reflected.y-5.6)));
+   }
+  }
+  float fog=smoothstep(2.,13.,distance(eye,P));
+  c=mix(c,mix(vec3(.38,.36,.56),vec3(.68,.34,.31),gold),fog*(.115-.035*night));
+  frag=vec4(grade(c*.99),0.);
  }`
  function compile(type,code){
   const shader=gl.createShader(type);gl.shaderSource(shader,code);gl.compileShader(shader)
   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
   return shader
  }
- const program=gl.createProgram()
- gl.attachShader(program,compile(gl.VERTEX_SHADER,vertex));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program)
- if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+ function link(v,f){
+  const p=gl.createProgram()
+  gl.attachShader(p,compile(gl.VERTEX_SHADER,v));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,f));gl.linkProgram(p)
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
+  return p
+ }
+ const program=link(vertex,fragment),passes=lightPasses(gl,link)
  gl.useProgram(program)
  const loc=k=>gl.getUniformLocation(program,k)
  const eye=loc('eye'),orient=loc('orient'),lens=loc('lens'),night=loc('night'),style=loc('style')
+ const goldLight=loc('gold'),shift=loc('shift'),texel=loc('texel'),taps=loc('taps')
+ const monitors=loc('monitors[0]'),lounge=loc('lounge'),deskLights=new Float32Array(24)
+ gl.uniform1i(loc('sunMap'),1)
  const groups=[],floats=16
  function mesh(verts,capacity){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao)
@@ -137,7 +258,9 @@ function createStudio(canvas){
  const block=cube(false),soft=cube(true),ball=sphere(24,16),mid=sphere(14,10),tiny=sphere(8,6)
  const sheet=[]
  grid(sheet,1,1,(i,j)=>[i*2-1,j*2-1,0,0,0,-1])
- const plane=mesh(sheet,1024),halo=mesh(sheet,256)
+ const plane=mesh(sheet,1024),halo=mesh(sheet,256),contacts=mesh(sheet,512)
+ // Lightweight silhouettes retain motion and scale, even when a caster is just out of view.
+ const shadowBox=cube(false),shadowOrb=sphere(8,6)
  const tube=[]
  grid(tube,28,3,(u,v)=>{
   const t=u*Math.PI/14,x=Math.cos(t),z=Math.sin(t),y=v<2?-1:1
@@ -159,12 +282,16 @@ function createStudio(canvas){
   buf[i+10]=rgb[0];buf[i+11]=rgb[1];buf[i+12]=rgb[2];buf[i+13]=shine;buf[i+14]=r
  }
  function solid(x,y,z,w,h,d,c,a=0,b=0,r=0,gloss=.35){
+  if(Math.abs(x)<5.81&&z<11.76&&z>-.95&&y<2.4&&h>.032&&Math.max(w,d)>.08&&gloss<1.5)
+   add(shadowBox,x,y,z,w,h,d,c,a,b)
   if(!visible(x,y,z,(w+h+d)*.51))return
   if(r>0&&Math.hypot(x-camera.x,z-camera.z)>7)r=0
   add(r>0?soft:block,x,y,z,w,h,d,c,a,b,gloss,Math.min(r,w*.49,h*.49,d*.49))
  }
  function orb(x,y,z,w,h,d,c,a,b){
   const radius=Math.max(w,h,d)
+  if(radius>.115&&y<2.4&&Math.abs(x)<5.85&&z<11.78&&z> -1.9)
+   add(shadowOrb,x,y,z,w,h,d,c,a,b)
   if(!visible(x,y,z,radius))return
   const size=focus*radius/(Math.hypot(x-camera.x,y-camera.y,z-camera.z)+.02)
   add(size>105?ball:size>32?mid:tiny,x,y,z,w,h,d,c,a,b,.23)
@@ -200,27 +327,57 @@ function createStudio(canvas){
   gl.drawArraysInstanced(gl.TRIANGLES,0,o.n,o.count)
   o.count=0
  }
- function render(dark){
-  gl.viewport(0,0,sw,sh)
+ function material(img){
+  if(img===art.floor||img===art.wood||img===art.deskMat||img===art.psRug||img===art.deck||img===art.mat)return 3
+  if(img===art.sky||img===art.sky2||img===art.horizon)return 4
+  if(img===art.ceiling)return 5
+  if(img===art.logo||img===art.ps||img===art.keys||img===art.arcade||img===art.cover||art.rounds.includes(img))return 7
+  if(img===art.slats||img===art.psWall)return 8
+  return 1
+ }
+ function render(s,cafe){
+  const light=daylight(s.elapsed),q=profile(),post=!lowSpec&&!softGPU
+  const res=renderScale<.8?Math.min(q.shadow,512):q.shadow
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
-  gl.clearColor(...(dark?[.1,.12,.27,1]:[.45,.76,.96,1]));gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT)
+  passes.begin(light,res,()=>{
+   if(cafe){draw(shadowBox);draw(shadowOrb)}
+   else shadowBox.count=shadowOrb.count=0
+  },post,q===profiles.high&&renderScale>.85&&sw*sh<=1500000*renderScale*renderScale)
+  gl.useProgram(program)
+  const {dark,gold,shiftX,shiftZ}=light
+  gl.clearColor(.45-.36*dark+.25*gold,.76-.64*dark-.21*gold,.96-.69*dark-.42*gold,0.)
+  gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT)
   gl.uniform3f(eye,camera.x,camera.y,camera.z);gl.uniform4f(orient,cx,sx,cp,sp);gl.uniform2f(lens,2*focus/sw,2*focus/sh)
-  gl.uniform1f(night,dark?1:0)
+  gl.uniform1f(night,dark);gl.uniform1f(goldLight,gold);gl.uniform2f(shift,shiftX,shiftZ)
+  gl.uniform1f(texel,1/res);gl.uniform1i(taps,renderScale<.8?Math.min(4,q.taps):q.taps)
+  for(let i=0;i<6;i++){
+   const pc=s.pcs[i],j=4*i
+   deskLights[j]=seats[i][0];deskLights[j+1]=seats[i][1]
+   deskLights[j+2]=!pc||mode==='ps'||pc.fault||equipment(pc).missing?0:
+    (.89+.095*sin(time*2.4+i)+.06*cos(time*5+i))*(pc.left?1.16:.8)
+   deskLights[j+3]=pc?.left ? .8 : 0
+  }
+  gl.uniform4fv(monitors,deskLights)
+  const tv=mode==='ps'||s.ps.parts.includes(1)
+  const pulse=tv ? .76+.08*sin(3.1*(mode==='ps'?loungeTime:time)):0
+  gl.uniform3f(lounge,.42,pulse,.68+.55*pulse)
   gl.uniform1i(style,0)
   for(const batch of [block,soft,cylinder,ball,mid,tiny])draw(batch)
-  gl.uniform1i(style,1)
   for(const [img,planes] of images){
+   gl.uniform1i(style,material(img))
    upload(img)
    for(const a of planes)add(plane,...a)
    draw(plane)
   }
   images.clear()
-  gl.uniform1i(style,2)
-  gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)
-  draw(halo)
+  gl.depthMask(false);gl.enable(gl.BLEND)
+  gl.uniform1i(style,6);gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);draw(contacts)
+  gl.uniform1i(style,2);gl.blendFunc(gl.ONE,gl.ONE);draw(halo)
   gl.disable(gl.BLEND);gl.depthMask(true)
+  if(post)passes.finish()
  }
  return {solid,orb,surface,render,softGPU,
+  contact:(x,y,z,w,d,k,a=0)=>add(contacts,x,y,z,w,d,1,'#000000',a,PI/2,k),
   tube:(x,y,z,w,h,d,c,a,b,gloss)=>add(cylinder,x,y,z,w,h,d,c,a,b,gloss),
   glow:(x,y,z,w,h,c,k,a,b)=>add(halo,x,y,z,w,h,1,c,a,b,k)}
 }

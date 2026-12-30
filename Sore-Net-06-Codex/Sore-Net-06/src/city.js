@@ -61,7 +61,7 @@ function front(x,shop,night){
  for(const n of [-1,1]){
   box(x+3.65*n,1.78,12.08,4.67,3.55,.11,c)
   box(x+3.61*n,1.82,12.15,3.98,2.04,.13,trim)
-  sign(x+3.61*n,1.82,12.23,3.81,1.9,night?art.night:art.horizon,PI)
+  sign(x+3.61*n,1.82,12.23,3.81,1.9,night&&!studio?art.night:art.horizon,PI)
   box(x+3.61*n,1.82,12.26,.091,2,.075,c)
   box(x+1.26*n,1.52,12.09,.152,3.15,.19,trim)
   for(let i=0;i<3;i++)box(x+n*(1.04+i*1.95),5.52,12.1,1.48,1.04,.16,night?'#ffcc79':'#20445d')

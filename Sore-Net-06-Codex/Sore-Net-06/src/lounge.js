@@ -189,6 +189,8 @@ function loungeWorld(s){
   if(owned(2+i)&&(!live||closePS&&preview))controller(x-.317+.568*i,.759,11.224,i,1.15)
   if(live&&!(preview&&closePS))visitor(p.id+31*i,u,v,p.age,true,i===1)
  }
+ studio?.contact(x,.019,10.16,3.62,1.88,.93)
+ studio?.contact(x,.019,11.28,3.29,1.21,.76)
  // One shared sofa with seams, head cushions and two deep seats.
  roundBox(x,.234,10.163,2.382,.284,.922,'#181529',.12)
  roundBox(x,.635,9.825,2.364,.921,.226,'#402e62',.107)

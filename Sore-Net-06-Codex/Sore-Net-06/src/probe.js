@@ -10,7 +10,7 @@ function startProbe(){
 }
 function stopProbe(completed=false){
  if(!probe.start)return
- if(completed)probe.result=(probe.frames/probe.elapsed).toFixed(1)+' FPS • '+(lowSpec?'Hemat':'Normal')
+ if(completed)probe.result=(probe.frames/probe.elapsed).toFixed(1)+' FPS • '+(lowSpec?'Hemat':studio?qualityName():'Normal')
  Object.assign(camera,probe.origin);time=probe.oldTime
  probe.scene=null;probe.start=0
  openMode('pause');last=0;renderWorld(state);drawHud()

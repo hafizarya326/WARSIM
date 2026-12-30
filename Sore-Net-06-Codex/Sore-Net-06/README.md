@@ -1,6 +1,6 @@
-# Sore.net 0.6 · Warnet Tycoon 3D
+# Sore.net 0.7 · Warnet Tycoon 3D
 
-Buka **Sore-Net-06.html** di Edge atau Chrome. Game berjalan offline dari satu file. Untuk mengembangkan lewat Codex, buka folder hasil ekstraksi ZIP yang berisi `package.json` dan `AGENTS.md`. Lihat **MULAI-CODEX.md** untuk langkah pertama.
+Buka **Sore-Net-07.html** di Edge atau Chrome. Game berjalan offline dari satu file. Untuk mengembangkan lewat Codex, buka folder hasil ekstraksi ZIP yang berisi `package.json` dan `AGENTS.md`. Lihat **MULAI-CODEX.md** untuk langkah pertama.
 
 ## Coba dalam satu menit
 
@@ -28,7 +28,13 @@ Buka **Sore-Net-06.html** di Edge atau Chrome. Game berjalan offline dari satu f
 
 ## Grafis dan simpanan
 
-Game menggunakan WebGL 2 dengan akselerasi perangkat keras saat tersedia. Di perangkat tanpa WebGL 2 atau yang terdeteksi memakai SwiftShader atau llvmpipe, jalur otomatis menggunakan Canvas. Ketuk opsi grafis di menu Jeda untuk berpindah mode. WebGL HD tetap bisa dipilih saat memakai SwiftShader, tetapi kecepatannya bisa rendah. Gunakan mode hemat jika terasa berat. Batas HD sekitar 2,1 juta piksel untuk dunia 3D. Resolusi aktual bergantung pada layar dan mode. Teks antarmuka memakai lapisan terpisah.
+Game menggunakan WebGL 2 dengan akselerasi perangkat keras saat tersedia. Di perangkat tanpa WebGL 2 atau yang terdeteksi memakai SwiftShader atau llvmpipe, jalur otomatis menggunakan Canvas. Ketuk opsi grafis di menu Jeda untuk berpindah mode. Pada GPU perangkat keras, **Jeda → Medium · Sedang** beralih ke **High · Tinggi**, **Low · Hemat**, lalu kembali ke Medium. Kualitas disimpan terpisah dari progres permainan. SwiftShader tetap dapat dipilih manual, tetapi kecepatannya bisa rendah.
+
+- **Low** membatasi dunia hingga 520 ribu piksel dengan bayangan ringan dan pijar lokal.
+- **Medium** memakai hingga 990 ribu piksel, bloom selektif, dan penghalusan tepi.
+- **High** memakai hingga 2,1 juta piksel dengan penyaringan bayangan lebih halus dan multisampling bila didukung.
+
+Resolusi dunia menyesuaikan beban, sementara HUD tetap tajam. Pilih **Jeda → Tes HP 20 detik** untuk tur warnet penuh. Lihat [perbandingan visual](docs/lighting/index.html) dan [laporan Phase 01](docs/PHASE_01_LIGHTING_REPORT.md).
 
 Simpanan memakai skema v4. Jika browser memisahkan data berdasarkan lokasi HTML, buka versi lama lalu pilih **Jeda → Simpanan → Unduh cadangan JSON**. Di game baru pilih **Jeda → Simpanan → Pilih berkas JSON**. Periksa saldo sebelum menekan **Muat dan ganti progres**.
 

@@ -1,7 +1,9 @@
 function table(x,z,w,d,h){
+ studio?.contact(x,.01,z,w*1.77,d*2.08,.54)
  box(x,h-.036,z,w,.072,d,'#362836')
  box(x,h-.085,z,w-.035,.041,d-.02,inked)
  for(const n of [-1,1]){
+  studio?.contact(x+n*(w/2-.135),.014,z,.52,d*1.6,.79)
   box(x+n*(w/2-.135),h/2-.05,z,.092,h-.1,d-.19,graphite)
   box(x+n*(w/2-.135),.053,z,.125,.059,d-.09,steel)
  }
@@ -15,6 +17,7 @@ function cup(x,y,z){
  sign(x,y+.113,z-.077,.078,.078,art.cup)
 }
 function plant(x,z,k=1){
+ studio?.contact(x,.015,z,1.03*k,1.03*k,.84)
  tube(x,.255*k,z,.456*k,.51*k,.456*k,steel)
  tube(x,.49*k,z,.473*k,.062*k,.473*k,'#888299')
  tube(x,.524*k,z,.436*k,.016*k,.436*k,'#251c2b')
@@ -36,7 +39,7 @@ function salon(night){
   for(let j=0;j<3;j++){
    const z=2.60+j*3.06
    box(n*5.96,2.518,z,.131,2.285,3.024,inked)
-   sign(n*5.879,2.55,z,2.923,2.012,night?art.night:n===1&&j===1?art.sky2:art.sky,-n*PI/2)
+   sign(n*5.879,2.55,z,2.923,2.012,night&&!studio?art.night:n===(studio?-1:1)&&j===1?art.sky2:art.sky,-n*PI/2)
    box(n*5.84,2.532,z,.06,2.163,.064,graphite)
    for(const y of [1.502,3.55])box(n*5.82,y,z,.23,.057,3.031,inked)
    for(let t=0;t<4;t++)box(n*5.79,3.455-.09*t,z,.1,.028,2.937,steel)
@@ -91,6 +94,12 @@ function salon(night){
   box(-.21,.78,z,4.44,.015,.012,'#35344b')
  }
  sign(-.21,.528,.775,2.03,.403,art.logo,PI)
+ if(studio){
+  studio.contact(-.21,.013,.35,6.6,2.6,.85)
+  studio.contact(-.862,1.064,.113,.37,.39,.84)
+  studio.contact(-.04,1.064,.337,1.95,.95,.85)
+  studio.contact(1.16,1.065,.43,1.27,.72,.83)
+ }
  // Narrow monitor stand, curved frame, mechanical keyboard and mat.
  roundBox(1.16,1.085,.43,.65,.048,.373,inked,.017)
  box(1.16,1.315,.532,.1,.481,.074,steel)
@@ -125,7 +134,7 @@ function salon(night){
 }
 function station(s,i){
  const [x,z]=seats[i],pc=s.pcs[i],dirtyPC=pc&&pc.id>=0&&!pc.left
- if(!visible(x,1,z-.41,1.89)){
+ if(!visible(x,1,z-.41,studio?4.8:1.89)){
   if(pc&&pc.left>0&&pc.age<4.48)visitor(pc.id,x,z-1.06,pc.age)
   return
  }
@@ -145,6 +154,12 @@ function station(s,i){
  sign(u,1.285,z+.063,1.156,.652,display)
  neon(u,.948,z+.06,.109,.01,.009,color)
  glow(u,1.241,z+.038,1.77,1.05,color,.075)
+ if(studio){
+  studio.contact(x+.712,.794,z+.07,.94,.96,.97)
+  studio.contact(u,.794,z+.17,.96,.64,.9)
+  studio.contact(u-.024,.795,z-.249,1.34,.46,.85)
+  studio.contact(x,.016,az,1.37,1.15,.76)
+ }
  cabinet(x,z,pc,i)
  roundBox(u-.024,.823,z-.249,.726,.045,.234,inked,.014)
  ground(u-.024,z-.249,.702,.218,art.keys,.848)
@@ -159,6 +174,7 @@ function station(s,i){
  tube(x,.248,az,.093,.341,.093,steel)
  if(!distant)for(let k=0;k<5;k++){
   const a=k*PI*.4
+  studio?.contact(x+.294*cos(a),.017,az+.294*sin(a),.26,.24,.75)
   box(x+.147*cos(a),.103,az+.147*sin(a),.321,.044,.056,steel,a)
   oval(x+.294*cos(a),.064,az+.294*sin(a),.102,.113,.09,inked)
  }

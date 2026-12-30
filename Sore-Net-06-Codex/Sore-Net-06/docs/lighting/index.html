@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sore.net · Perbandingan pencahayaan</title>
+<style>
+@font-face{font-family:Sore;src:url('../../fonts/400Regular.woff')}
+@font-face{font-family:Sore;src:url('../../fonts/700Bold.woff');font-weight:bold}
+*{box-sizing:border-box}
+body{background:#0d101b;color:#f5f1eb;font:16px Sore,sans-serif;margin:0}
+main{max-width:1414px;margin:auto;padding:clamp(12px,2.4vw,32px)}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{margin-bottom:20px}
+h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.04em;margin:4px 0}
+small{color:#ffbd77;font:bold 12px Sore,sans-serif;letter-spacing:.12em}
+nav{justify-content:start}
+button,a{font:inherit;font-weight:bold;color:#cdd5eb;font-size:14px;cursor:pointer}
+button{background:#1e2336;border:1px solid #343a50;border-radius:9px;padding:9px 13px}
+button[aria-pressed=true]{background:#a5efdf;color:#101724;border-color:#a5efdf}
+button:hover{border-color:#a5efdf}
+figure{--split:50%;position:relative;aspect-ratio:1366/768;margin:0;overflow:hidden;border-radius:12px;background:#16182a}
+img,input{position:absolute;width:100%;height:100%;inset:0;margin:0}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+figure:focus-within{outline:2px solid #a5efdf}
+#divider{position:absolute;left:var(--split);top:0;bottom:0;width:2px;background:white;box-shadow:0 0 5px #090a13}
+#divider:before{position:absolute;top:50%;transform:translate(-50%,-50%);content:'‹  ›';background:white;color:#131729;font-weight:bold;font-size:24px;width:38px;height:38px;text-align:center;border-radius:50%;line-height:34px}
+input{cursor:ew-resize;opacity:0;touch-action:pan-y}
+footer{color:#bbc2d7;font-size:14px;margin-top:14px}
+a{color:#99f5e3}
+p{margin:10px 0;color:#a2abc5;font-size:14px}
+</style>
+<main>
+<header>
+<div><small>SORE.NET &nbsp; / &nbsp; PHASE 01</small><h1>Pencahayaan warnet</h1></div>
+<nav aria-label="Sudut pandang">
+<button data-shot="kasir-13">Kasir · 13.00</button>
+<button data-shot="ruang-13">PC · 13.00</button>
+<button data-shot="lorong-17" aria-pressed="true">Sore · 17.00</button>
+<button data-shot="lorong-21">Malam · 21.00</button>
+</nav>
+</header>
+<figure>
+<img id="after" src="07-lorong-17.jpg" alt="Setelah perubahan di v0.7">
+<img id="before" src="06-lorong-17.jpg" alt="Sebelum perubahan di v0.6">
+<span id="divider"></span>
+<input type="range" min="0" max="100" value="50" aria-label="Bagian gambar v0.6 dalam persen">
+</figure>
+<footer><button id="left">← v0.6 · WebGL HD</button>
+<span>Geser garis untuk membandingkan</span>
+<button id="right">v0.7 · High →</button></footer>
+<p>Sudut kamera sama, 1366 × 768. Area PC dan lorong memakai simulasi warnet penuh tanpa HUD.</p>
+<p><a href="../../Sore-Net-07.html">Mainkan Sore.net v0.7</a></p>
+</main>
+<script>
+const find=id=>document.getElementById(id)
+const slider=document.querySelector('input')
+function split(v){
+ slider.value=v
+ document.querySelector('figure').style.setProperty('--split',v+'%')
+}
+slider.oninput=()=>split(slider.value)
+find('left').onclick=()=>split(100)
+find('right').onclick=()=>split(0)
+const shots=document.querySelectorAll('[data-shot]')
+for(const button of shots)button.onclick=()=>{
+ for(const b of shots)b.setAttribute('aria-pressed',b===button)
+ find('before').src='06-'+button.dataset.shot+'.jpg'
+ find('after').src='07-'+button.dataset.shot+'.jpg'
+ split(50)
+}
+</script>
+</html>

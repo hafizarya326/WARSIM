@@ -33,7 +33,7 @@ function renderWorld(s){
   begin3()
  if(out||town)skyFill(night)
  if(town)cityStatic(night)
- else sign(here==='toko'?24:0,1.48,12.21,2.8,3.1,night?art.night:art.sky)
+ else sign(here==='toko'?24:0,1.48,12.21,2.8,3.1,night&&!studio?art.night:art.sky)
  if(store)storeStatic(night)
  if(cafe)salon(night)
  if(!studio&&!movingQuality){
@@ -75,6 +75,6 @@ function renderWorld(s){
  }
  }
  }
- if(studio)studio.render(night)
+ if(studio)studio.render(s,cafe)
  else view.putImageData(frame,0,0)
 }

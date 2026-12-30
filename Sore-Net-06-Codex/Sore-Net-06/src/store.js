@@ -48,7 +48,7 @@ function storeStatic(night){
   box(24+5.92*n,1.75,5,.15,3.49,13.77,'#768c98')
   box(24+5.84*n,3.42,5,.148,.147,13.89,accent)
   box(24+3.62*n,1.57,12,4.74,3.14,.164,'#aabcca')
-  sign(24+3.67*n,1.77,11.89,3.75,1.86,night?art.night:art.sky)
+  sign(24+3.67*n,1.77,11.89,3.75,1.86,night&&!studio?art.night:art.sky)
   for(let j=0;j<3;j++)box(24+2.62*n,4.11,1+j*4,.245,.108,3.1,'#fff9e6')
   sign(24+3.79*n,3.09,10.15,3.95,.486,n>0?art.aisle:art.aisle2,PI)
  }

@@ -3,7 +3,10 @@ const fallback=document.getElementById('world'),view=fallback.getContext('2d',{a
 const gpuCanvas=document.getElementById('hd')
 let gpu=null,studio=null,screen=fallback,forceHD=false
 try{gpu=createStudio(gpuCanvas)}catch(e){console.warn('WebGL tidak tersedia. Menggunakan Canvas.',e)}
-try{forceHD=localStorage.getItem('sore-gpu')==='on'}catch{}
+try{
+ forceHD=localStorage.getItem('sore-gpu')==='on'
+ if(localStorage.getItem('sore-quality')==='high')preferred='high'
+}catch{}
 function renderer(){
  studio=gpu&&(!gpu.softGPU||forceHD&&!lowSpec)?gpu:null
  screen=studio?gpuCanvas:fallback
@@ -13,14 +16,21 @@ function renderer(){
  }
  staticShot=null
 }
-function qualityName(){return lowSpec?'Grafis hemat':studio?'WebGL HD':gpu?'Otomatis · Canvas':'Canvas'}
+function qualityName(){
+ if(studio)return lowSpec?'Low · Hemat':preferred==='high'?'High · Tinggi':'Medium · Sedang'
+ return lowSpec?'Grafis hemat':gpu?'Otomatis · Canvas':'Canvas'
+}
 function qualityCycle(){
  if(gpu?.softGPU){
   if(lowSpec){forceHD=true;lowSpec=false}
   else if(forceHD)forceHD=false
   else lowSpec=true
+ }else if(gpu){
+  if(lowSpec){lowSpec=false;preferred='medium'}
+  else if(preferred==='medium')preferred='high'
+  else lowSpec=true
  }else lowSpec=!lowSpec
- try{localStorage.setItem('sore-gpu',forceHD?'on':'off');localStorage.setItem('sore-low',lowSpec?'on':'off')}catch{}
+ try{localStorage.setItem('sore-quality',lowSpec?'low':preferred);localStorage.setItem('sore-gpu',forceHD?'on':'off');localStorage.setItem('sore-low',lowSpec?'on':'off')}catch{}
 }
 if(gpu)gpuCanvas.addEventListener('webglcontextlost',e=>{
  e.preventDefault();gpu=null;resize();renderWorld(state);drawHud()
@@ -38,6 +48,7 @@ function rgba(hex,f=1){
  palette.set(id,c);return c
 }
 function resize(){
+ resetBudget()
  renderer()
  W=window.innerWidth;H=window.innerHeight
  const dpr=Math.min(1.6,window.devicePixelRatio||1)
@@ -46,8 +57,8 @@ function resize(){
 }
 function worldSize(){
  if(studio){
-  const dpr=Math.min(2,window.devicePixelRatio||1),budget=lowSpec?520000:movingQuality&&studio.softGPU?580000:2100000
-  const sc=Math.min(dpr,1920/W,(H>W?1920:1440)/H,Math.sqrt(budget/(W*H)))
+  const dpr=Math.min(2,window.devicePixelRatio||1),budget=movingQuality&&studio.softGPU?580000:profile().pixels
+  const sc=renderScale*Math.min(dpr,1920/W,(H>W?1920:1440)/H,Math.sqrt(budget/(W*H)))
   sw=screen.width=Math.round(W*sc);sh=screen.height=Math.round(H*sc)
   focus=Math.min(sh*.782,sw*.935)
   return

@@ -13,7 +13,7 @@ npm test
 npm run build
 ```
 
-Build dan tes inti tidak memerlukan paket tambahan. Build menghasilkan `Sore-Net-06.html` dan `dist/index.html` dengan isi yang sama. Ubah sumber di `src`, `template.html`, dan `build.mjs`. Edit langsung di HTML hasil build akan hilang ketika build berjalan lagi.
+Build dan tes inti tidak memerlukan paket tambahan. Build menghasilkan `Sore-Net-07.html` dan `dist/index.html` dengan isi yang sama. Ubah sumber di `src`, `template.html`, dan `build.mjs`. Edit langsung di HTML hasil build akan hilang ketika build berjalan lagi.
 
 ## Pilihan untuk Codex
 
@@ -27,7 +27,7 @@ Di Codex CLI, buka `/plugins`, cari **Game Studio** dari OpenAI, dan jika tersed
 | Jika ada aset eksternal | web-3d-asset-pipeline | Menyiapkan GLB, LOD dan tekstur terkompresi |
 | Jika memilih migrasi | three-webgl-game | Eksperimen Three.js dengan data dunia yang sama |
 
-Sore.net 0.6 memakai WebGL 2 langsung dan renderer Canvas yang dipertahankan dari versi lama. Three.js, React, Blender, hosting, dan database belum diperlukan untuk menjalankan build ini.
+Sore.net 0.7 memakai WebGL 2 langsung dan renderer Canvas yang dipertahankan dari versi lama. Three.js, React, Blender, hosting, dan database belum diperlukan untuk menjalankan build ini.
 
 ## Uji di browser
 
@@ -46,6 +46,7 @@ Skrip `tools/browser.cjs` memeriksa PS, perubahan saldo, transaksi pertama, dan 
 | Berkas | Tanggung jawab |
 | --- | --- |
 | src/core.js | Ekonomi, pelanggan, stok, staf, validasi dan migrasi simpanan |
+| src/lighting.js, src/effects.js | Jam cahaya, resolusi adaptif, peta bayangan, bloom dan penghalusan tepi |
 | src/engine.js, src/gl.js | Kamera, Canvas, WebGL 2 dan pemilihan kualitas |
 | src/room.js, src/salon.js, src/neon.js | Ruangan, meja kasir, PC, kursi, tekstur dan pencahayaan |
 | src/lounge.js | Sofa, konsol, TV, stik, animasi bola, pratinjau dan kamera |
@@ -56,4 +57,4 @@ Skrip `tools/browser.cjs` memeriksa PS, perubahan saldo, transaksi pertama, dan 
 
 ## Prompt pertama yang bisa langsung dipakai
 
-> Lanjutkan Sore.net 0.6 dari source di folder ini. Baca AGENTS.md, entri terbaru docs/PROGRESS.md dan bagian terkait dari docs/PRD.md. Jalankan npm test dan npm run build. Uji kasir, area gaming, PS Lounge, pembelian stik, dan toko di browser. Ambil tampilan awal di 1366 × 768, 390 × 844, dan 740 × 360. Prioritaskan perbaikan visual yang terukur, bandingkan tampilan sebelum dan sesudah, lalu tes lagi. Pertahankan gameplay, format simpanan v4, kontrol sentuh, renderer cadangan, dan satu HTML mandiri. Pisahkan hasil perangkat fisik dari emulasi. Catat hanya hasil yang benar-benar diuji. Jangan push atau deploy tanpa permintaan.
+> Lanjutkan Sore.net 0.7 dari source di folder ini. Baca AGENTS.md, entri terbaru docs/PROGRESS.md dan bagian terkait dari docs/PRD.md. Jalankan npm test dan npm run build. Uji kasir, area gaming, PS Lounge, pembelian stik, dan toko di browser. Ambil tampilan awal di 1366 × 768, 390 × 844, dan 740 × 360. Prioritaskan perbaikan visual yang terukur, bandingkan tampilan sebelum dan sesudah, lalu tes lagi. Pertahankan gameplay, format simpanan v4, kontrol sentuh, renderer cadangan, dan satu HTML mandiri. Pisahkan hasil perangkat fisik dari emulasi. Catat hanya hasil yang benar-benar diuji. Jangan push atau deploy tanpa permintaan.

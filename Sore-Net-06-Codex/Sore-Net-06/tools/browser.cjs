@@ -12,7 +12,7 @@ async function smoke(){
    page.on('pageerror',e=>errors.push(e.message))
    page.on('request',q=>{if(/^https?:/.test(q.url()))remote.push(q.url())})
    await page.context().setOffline(true)
-   await page.goto(pathToFileURL(path.resolve(__dirname,'../Sore-Net-06.html')).href)
+   await page.goto(pathToFileURL(path.resolve(__dirname,'../Sore-Net-07.html')).href)
    const key=k=>page.keyboard.press(k)
    const data=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('sorenet-3d-v4')))
    const renderer=await page.evaluate(()=>getComputedStyle(document.getElementById('hd')).display==='none'?'Canvas':'WebGL 2')

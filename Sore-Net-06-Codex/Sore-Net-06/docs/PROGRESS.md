@@ -1,3 +1,13 @@
+# 0.7 · Phase 01 — Lighting Overhaul · 30 Desember 2026
+
+Buka `Sore-Net-07.html` untuk bermain offline. [Laporan lengkap](PHASE_01_LIGHTING_REPORT.md) · [Bandingkan v0.6 dan v0.7](lighting/index.html)
+
+- WebGL 2 tetap memakai instancing. Pencahayaan kini mengikuti jam simulasi. Proyeksi jendela, warna langit, lampu plafon, monitor, TV dan RGB memengaruhi interior. Peta bayangan dinamis, oklusi ambien analitis, bayangan kontak, tone mapping filmic, bloom selektif dan penghalusan tepi diterapkan sesuai preset.
+- Jeda → opsi grafis beralih antara Medium, High dan Low pada GPU hardware. Skala dunia merespons beban secara terpisah dari HUD. Resolusi pulih setelah tiga interval cepat. Canvas, HTML lama, ekonomi dan format simpanan v4 tetap tersedia.
+- 54 tes Node lulus. Build produksi identik dengan `dist/index.html`. Chrome offline lulus pada 1366 × 768, 390 × 844 dan 740 × 360. Uji terpisah mencakup data v0.6, pergantian preset, perjalanan ke toko, kehilangan konteks WebGL dan pembanding lokal.
+- Tur 20 detik, tiga kali per mode, Chrome headless pada i5-1035G7 dan Intel Iris Plus. Median v0.6 Hemat dan HD masing-masing 29,89 FPS. Median v0.7 Low 35,69 FPS, Medium 39,84 FPS, High 53,99 FPS. Batas FPS dan resolusi berbeda antarversi. High sempat turun ke 42,94 FPS dengan P99 115,90 ms. Laporan memuat P50, P95, P99 dan rentang resolusi semua tur.
+- Pekerjaan tersisa meliputi uji iQOO Z9 5G fisik, stabilitas frame jangka panjang dan peninjauan bayangan objek kecil di tepi peta. Efek penuh terbatas pada WebGL. Pengembangan berhenti di Phase 01.
+
 # 0.6 · 30 Desember 2026
 
 Sore.net 0.6 meneruskan kode versi 0.5, skema v4, penyimpanan lama, stok, tarif dan alur transaksi. Hasil utama berupa satu HTML mandiri. Baca MULAI-CODEX.md untuk panduan menjalankan source di Codex.

@@ -131,9 +131,13 @@ function step(dt){
  if(time-savedAt>=3)save()
 }
 function loop(stamp){
- if(last&&stamp-last<31){requestAnimationFrame(loop);return}
+ const active=mode==='room'||mode==='cash'||mode==='probe'
+ if(studio&&active){
+  if(!renderDue(stamp,last)){requestAnimationFrame(loop);return}
+ }else if(last&&stamp-last<31){requestAnimationFrame(loop);return}
  const raw=last?(stamp-last)/1000:0,dt=Math.min(.15,raw)
  last=stamp
+ if(active&&studio&&!document.hidden&&adaptResolution(raw))worldSize()
  if(mode==='probe'){
   if(!document.hidden)advanceProbe(raw)
   requestAnimationFrame(loop);return

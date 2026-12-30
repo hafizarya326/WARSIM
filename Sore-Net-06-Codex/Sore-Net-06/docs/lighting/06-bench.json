@@ -1,0 +1,125 @@
+{
+  "chrome": "159.0.8154.113",
+  "runs": [
+    {
+      "version": "06",
+      "mode": "low",
+      "run": 1,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "Grafis hemat",
+      "startSize": [
+        962,
+        541
+      ],
+      "fps": 29.82,
+      "p50": 33.4,
+      "p95": 33.7,
+      "p99": 33.8,
+      "frames": 597,
+      "sizes": [
+        "962x541"
+      ]
+    },
+    {
+      "version": "06",
+      "mode": "normal",
+      "run": 1,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "WebGL HD",
+      "startSize": [
+        1366,
+        768
+      ],
+      "fps": 29.89,
+      "p50": 33.5,
+      "p95": 33.7,
+      "p99": 33.9,
+      "frames": 598,
+      "sizes": [
+        "1366x768"
+      ]
+    },
+    {
+      "version": "06",
+      "mode": "low",
+      "run": 2,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "Grafis hemat",
+      "startSize": [
+        962,
+        541
+      ],
+      "fps": 29.89,
+      "p50": 33.4,
+      "p95": 33.6,
+      "p99": 33.7,
+      "frames": 598,
+      "sizes": [
+        "962x541"
+      ]
+    },
+    {
+      "version": "06",
+      "mode": "normal",
+      "run": 2,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "WebGL HD",
+      "startSize": [
+        1366,
+        768
+      ],
+      "fps": 29.9,
+      "p50": 33.5,
+      "p95": 33.6,
+      "p99": 33.9,
+      "frames": 598,
+      "sizes": [
+        "1366x768"
+      ]
+    },
+    {
+      "version": "06",
+      "mode": "low",
+      "run": 3,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "Grafis hemat",
+      "startSize": [
+        962,
+        541
+      ],
+      "fps": 29.89,
+      "p50": 33.4,
+      "p95": 33.7,
+      "p99": 33.8,
+      "frames": 598,
+      "sizes": [
+        "962x541"
+      ]
+    },
+    {
+      "version": "06",
+      "mode": "normal",
+      "run": 3,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "webgl": true,
+      "preset": "WebGL HD",
+      "startSize": [
+        1366,
+        768
+      ],
+      "fps": 29.87,
+      "p50": 33.5,
+      "p95": 33.7,
+      "p99": 33.9,
+      "frames": 598,
+      "sizes": [
+        "1366x768"
+      ]
+    }
+  ]
+}

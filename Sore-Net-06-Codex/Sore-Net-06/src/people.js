@@ -38,7 +38,7 @@ function oval(x,y,z,w,h,d,color,a=0,b=0){
  }
 }
 function person(x,z,id,a=0,motion=0,sitting=false,staffId=-1,offer=0,gamepad=false,rider=false){
- if(!visible(x,.95,z,1.2))return
+ if(!visible(x,.95,z,studio&&Math.abs(x)<6&&z<12?4.1:1.2))return
  const near=Math.hypot(x-camera.x,z-camera.z),detail=near<(lowSpec?4.9:7.6),far=near>12
  const co=cos(a),si=sin(a),f=staffId===0||staffId<0&&id%2===1,staffer=staffId>=0
  const school=!staffer&&!rider&&id%3!==0&&period(probe.start?probe.scene:state).label==='Pulang sekolah'
@@ -49,10 +49,16 @@ function person(x,z,id,a=0,motion=0,sitting=false,staffId=-1,offer=0,gamepad=fal
  const dy=(rider?.49:0)-.327*sit+Math.abs(motion)*.047+sin(time*2.23+id)*.005-(f?.046:0)
  const part=(u,y,v,w,h,d,c,b=0)=>oval(x+u*co-v*si,y+dy,z+u*si+v*co,w,h,d,c,a,b)
  const limb=(u,y,v,Y,V,r,c)=>part(u,(y+Y)*.5,(v+V)*.5,r,Math.hypot(y-Y,v-V)+r*.81,r,c,Math.atan2(V-v,Y-y))
- if(near<13&&sit<.5)oval(x,.007,z,.73,.013,.443,zone(x,z)==='warnet'?'#181528':'#a38a6c',a)
+ const indoors=studio&&zone(x,z)==='warnet'
+ if(indoors)studio.contact(x,.015,z,.98,.81,.37,a)
+ else if(near<13&&sit<.5)oval(x,.007,z,.73,.013,.443,zone(x,z)==='warnet'?'#181528':'#a38a6c',a)
  for(const n of [-1,1]){
   const stride=n*motion,lift=Math.max(0,stride)*.109
   const foot=.29*stride-.349*sit,ankle=.12+.337*sit+lift+(f?.045:0),knee=.494+.308*sit+.52*lift,kz=.46*foot-.125*Math.abs(motion)-.227*sit
+  if(indoors){
+   const u=n*.109,v=foot-.075
+   studio.contact(x+u*co-v*si,.018,z+u*si+v*co,.365,.56,.71*(1.-.74*sit-4*lift),a)
+  }
   limb(n*.107,.849,0,knee,kz,.183,pants)
   limb(n*.107,knee,kz,ankle,foot,.145,pants)
   part(n*.109,ankle-.04,foot-.072,.167,.133,.301,'#293140',.035*stride)
