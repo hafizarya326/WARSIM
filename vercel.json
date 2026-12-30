@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm --prefix Sore-Net-06-Codex/Sore-Net-06 run build",
+  "outputDirectory": "Sore-Net-06-Codex/Sore-Net-06/dist"
+}
