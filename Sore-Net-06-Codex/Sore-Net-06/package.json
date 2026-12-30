@@ -1,0 +1,14 @@
+{
+  "name": "sore-net-3d",
+  "private": true,
+  "version": "0.6.0",
+  "type": "module",
+  "scripts": {
+    "test": "node build.mjs && node --test tests/core.test.mjs tests/actions.test.mjs",
+    "build": "node build.mjs",
+    "test:browser": "node build.mjs && node tools/browser.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
