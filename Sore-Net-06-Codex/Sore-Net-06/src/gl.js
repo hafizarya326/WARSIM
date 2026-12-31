@@ -421,7 +421,7 @@ function createStudio(canvas){
   return 1
  }
  function render(s,cafe){
-  const light=daylight(s.elapsed),post=video.bloom||video.aa>0
+  const light=daylight(s.elapsed,!!s.biz),post=video.bloom||video.aa>0
   const q=[profiles.potato,profiles.low,profiles.medium,profiles.high,profiles.ultra][video.shadow]
   const res=renderScale<.8?Math.min(q.shadow,512):q.shadow
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
@@ -445,7 +445,7 @@ function createStudio(canvas){
   for(let i=0;i<6;i++){
    const pc=s.pcs[i],j=4*i
    deskLights[j]=seats[i][0];deskLights[j+1]=seats[i][1]
-   deskLights[j+2]=!pc||mode==='ps'||pc.fault||equipment(pc).missing?0:
+   deskLights[j+2]=!pc||pc.off||mode==='ps'||pc.fault||equipment(pc).missing?0:
     (.89+.095*sin(time*2.4+i)+.06*cos(time*5+i))*(pc.left?1.16:.8)
    deskLights[j+3]=pc?.left ? 1+pc.id%4 : 0
   }

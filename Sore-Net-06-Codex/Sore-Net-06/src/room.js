@@ -1,6 +1,7 @@
 const CREAM='#fff0c5',NAVY='#133344',TEAL='#167479',SUN='#ffb136',INK='#142836',RED='#f25934',WOOD='#cf844c',BROWN='#76453a',MINT='#8ae6c5'
 const art={}
 function initArt(){
+ art.closed=label('TUTUP',NAVY,CREAM)
  art.door=label('BUKA',RED,CREAM)
  art.inet=label('INTERNET    /    PRINT    /    GAME','#151427','#b0f7ff',850,70)
  art.ice=label('ES TEH',SUN,NAVY);art.gang=label('GANG MELATI',NAVY,CREAM,400,66)
@@ -9,6 +10,10 @@ function initArt(){
  art.empty=label('SIAP',TEAL,CREAM)
  neonArt()
  furnishingArt();interiorArt()
+ art.vip=label('VIP   /   SORE',NAVY,SUN,480,125)
+ art.owner=label('MILIK SENDIRI',NAVY,SUN,400,145)
+ art.upstairs=label('ARENA    /    LT. 02',NAVY,MINT,640,90)
+ art.anggrek=label('SORE.NET    /    ANGGREK',NAVY,MINT,990,160)
 }
 const shirts=['#f27140','#39a7ac','#5886ce','#ecb638','#4d9491','#d66670','#6091b6','#e9a142']
 let staticShot=null,lastView=null,idleFrames=4,movingQuality=false
@@ -29,11 +34,11 @@ function renderWorld(s){
  const here=zone(),out=here==='kota'
  sx=sin(camera.yaw);cx=cos(camera.yaw);sp=sin(camera.tilt);cp=cos(camera.tilt)
  const portal=x=>out&&camera.z>=12&&camera.z<23&&Math.abs(camera.x-x)<10&&visible(x,1.5,12,2.2)
- const cafe=here==='warnet'||portal(0),store=here==='toko'||portal(24)
+ const cafe=!camera.up&&(here==='warnet'||portal(0)),store=here==='toko'||portal(24)
  // Only the open door can reveal the outside world from a closed room.
- const town=mode!=='ps'&&(out||camera.z>3&&visible(here==='toko'?24:0,1.5,12,2.2))
- const key=[sw,sh,lensX,lensY,focus,camera.x,camera.y,camera.z,camera.yaw,camera.tilt,night,town].join(',')
- if(staticShot&&staticShot.key===key){
+ const town=!camera.up&&mode!=='ps'&&(out||camera.z>3&&visible(here==='toko'?24:0,1.5,12,2.2))
+ const key=studio?'':[sw,sh,lensX,lensY,focus,camera.x,camera.y,camera.z,camera.yaw,camera.tilt,night,town,!!camera.up,!!s.biz,!!s.biz&&owns(s,'upper'),!!s.biz&&isOpen(s)].join(',')
+ if(!(town&&s.biz?.branch)&&staticShot&&staticShot.key===key){
   const t=camera
   sx=sin(t.yaw);cx=cos(t.yaw);sp=sin(t.tilt);cp=cos(t.tilt)
   pixels.set(staticShot.pixels);depth.set(staticShot.depth)
@@ -44,10 +49,14 @@ function renderWorld(s){
  else sign(here==='toko'?24:0,1.48,12.21,2.8,3.1,night&&!studio?art.night:art.sky)
  if(store)storeStatic(night)
  if(cafe)salon(night)
- if(!studio&&!movingQuality){
+ if(!(town&&s.biz?.branch)&&!studio&&!movingQuality){
  if(!staticShot||staticShot.pixels.length!==pixels.length)staticShot={pixels:new Uint32Array(pixels.length),depth:new Float32Array(depth.length)}
  staticShot.pixels.set(pixels);staticShot.depth.set(depth);staticShot.key=key
  }
+ }
+ if(s.biz){
+  if(cafe||town)improvements(s)
+  if(owns(s,'upper'))secondFloor(s,town||camera.up)
  }
  if(town)cityMotion()
  if(store)storeMotion()
@@ -57,7 +66,7 @@ function renderWorld(s){
  till(s);workshopWorld(s)
  for(let i=0;i<6;i++)station(s,i)
  queueActors(s)
- regulars(s)
+ if(!s.biz||isOpen(s))regulars(s)
  serveStaff(s)
  if(time<passEnd&&changeBills.length&&studio)cashierHand(1-(passEnd-time)/.78)
  else if(time<passEnd&&changeBills.length){

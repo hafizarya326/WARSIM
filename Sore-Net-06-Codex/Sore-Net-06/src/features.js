@@ -92,7 +92,8 @@ function topBar(small,short,phone,messy){
   const mid=cy+(compact?14.5:20.5)
   glyph('clock',cx+18,mid,16,gold)
   text(now.clock,cx+31,mid+1,14,milk)
-  text('Hari '+now.day+(small?'':'   ·   '+now.label),cx+cw-12,mid+1,small?12:13,muted,'right',cw-87)
+  if(state.biz)hit('office',cx,cy,cw,compact?29:41)
+  text(state.biz?(isOpen(state)?now.weekday:'Tutup')+' · '+(small?'Kasir':'Kasir [K]'):'Hari '+now.day+(small?'':'   ·   '+now.label),cx+cw-12,mid+1,small?12:13,muted,'right',cw-87)
  }
  let ry=row+b+7+(area==='warnet'&&!guide&&target()==='counter'&&W<1225&&!short?44:0)
  const problem=state.pcs.findIndex(p=>p.fault||p.ask)

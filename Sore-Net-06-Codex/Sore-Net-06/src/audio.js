@@ -109,10 +109,11 @@ function mixStreet(){
  const wet=wetness(time),out=zone()==='kota'
  for(const k of [-1,1])bed('hujan'+k,out?camera.x+2*k:(zone()==='toko'?24:0)+k,out?camera.z+1:12,
   wet*(camera.z>33.5?.034:.078),1800+390*k+90*sin(time))
- bed('AC',-5.45,3.1,.062,274+19*sin(time*.87))
+ const open=!state.biz||isOpen(state)
+ bed('AC',-5.45,3.1,open&&state.biz?.switches.ac!==false?.062:0,274+19*sin(time*.87))
  for(let i=0;i<state.pcs.length;i++){
-  const [x,z]=seats[i],p=state.pcs[i]
-  bed('kipas'+i,x,z,p.fault?0:p.left?.041:.013,420+i*47+18*sin(time+i))
+  const [x,z]=deskAt(i),p=state.pcs[i]
+  bed('kipas'+i,x,z,p.off||p.fault?0:p.left?.041:open?.013:0,420+i*47+18*sin(time+i))
  }
  bed('air',12,17.7,.075,1160+97*sin(time*1.31))
 }
@@ -149,13 +150,13 @@ function ambience(){
   const active=[]
   state.pcs.forEach((p,i)=>{if(p.left&&p.age>=5&&!p.fault)active.push(i)})
   typingAt=time+.096+Math.random()*(active.length?.73/active.length:1)
-  if(active.length)fx(Math.random()<.78?'type':'click',...seats[active[Math.floor(Math.random()*active.length)]])
+  if(active.length)fx(Math.random()<.78?'type':'click',...deskAt(active[Math.floor(Math.random()*active.length)]))
  }
  if(time>=sayAt){
   sayAt=time+16+Math.random()*16
   const i=state.pcs.findIndex(p=>p.left&&p.age>=5&&!p.fault)
-  if(turnToSpeak++%2&&i>=0)shout(['Woi, curang!','Jaga kiri, Bang!','Satu ronde lagi, ya?'][Math.floor(Math.random()*3)],...seats[i])
-  else if(!state.arrive)speakAt(0,1.5,order(state).pair?'Dua stik ya, Bang!':'Masih ada yang kosong?')
+  if(turnToSpeak++%2&&i>=0)shout(['Woi, curang!','Jaga kiri, Bang!','Satu ronde lagi, ya?'][Math.floor(Math.random()*3)],...deskAt(i))
+  else if(!state.arrive&&isOpen(state))speakAt(0,1.5,order(state).pair?'Dua stik ya, Bang!':'Masih ada yang kosong?')
  }
  const p=state.ps
  if(p.left&&!p.broken){

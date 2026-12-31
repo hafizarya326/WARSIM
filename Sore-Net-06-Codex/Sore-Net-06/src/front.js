@@ -15,7 +15,7 @@ function panCafe(dt){
  time=attractTime
  const moving=studio&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches
  const arc=moving?sin(time*.092):0
- Object.assign(camera,{x:3.34+arc*.19,y:1.57,z:2.35,yaw:(W<H?-.85:-.92)+arc*.113,tilt:W<H?.29:.083})
+ Object.assign(camera,{up:false,x:3.34+arc*.19,y:1.57,z:2.35,yaw:(W<H?-.85:-.92)+arc*.113,tilt:W<H?.29:.083})
  attract.ps.left=32-time%32
  attract.entry=Math.min(time,4)
  renderWorld(attract)
@@ -64,8 +64,9 @@ function startSession(kind){
   training={state,time,camera:menuPose}
   el('coach').hidden=false
  }else hasSession=true
+ if(kind==='continue')startBusiness(state)
  if(kind!=='continue'){
-  state=fresh();time=savedAt=passEnd=0;changeBills=[];home()
+  state=kind==='tutorial'?fresh():startBusiness(fresh());time=savedAt=passEnd=0;changeBills=[];home()
   speakingUntil=mixAt=0;typingAt=1;sayAt=15;lastGoal=''
  }else if(menuPose)Object.assign(camera,menuPose)
  else home()

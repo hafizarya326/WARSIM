@@ -1,10 +1,10 @@
 function nextTarget(){
  const choices=state.pcs.map((p,i)=>p.id===-1?i:null).filter(v=>v!==null)
- if(state.pcs.length<6)choices.unshift(-1)
+ if(state.pcs.length<capacityOf(state))choices.unshift(-1)
  return choices
 }
 function goBench(ps=false){
- if(zone()!=='warnet'){
+ if(camera.up||zone()!=='warnet'){
   openMode('room')
   navigate(true,ps?[4.5,9,0,'ps']:[-4.5,9,0,'bench']);return
  }
@@ -43,7 +43,7 @@ function operations(){
   state.pcs.forEach((p,i)=>{
    const y=88+(wide?75*Math.floor(i/2):68*i),x=wide&&i%2?412:16
    const m=equipment(p),fix=p.fault,wait=p.ask
-   const line=m.missing?'Belum lengkap':m.limited&&!fix&&!wait?'Daya dibatasi':fix==='PSU'?'Daya kurang':fix?'Suhu terlalu tinggi':wait?'Minta tambahan 1 jam':p.id<0?'Siap disewa':p.left?Math.ceil(p.left)+' detik lagi':'Meja kotor'
+   const line=m.missing?'Belum lengkap':p.off?'Mati · cek Billing':m.limited&&!fix&&!wait?'Daya dibatasi':fix==='PSU'?'Daya kurang':fix?'Suhu terlalu tinggi':wait?'Minta tambahan 1 jam':p.id<0?'Siap disewa':p.left?Math.ceil(p.left)+' detik lagi':'Meja kotor'
    text(pcno(i)+'  ·  '+(m.missing?'Kosong':types[m.tier]),x,y+12,16,milk)
    const color=fix||m.missing||p.id>=0&&!p.left?peach:wait?gold:p.id<0?aqua:muted
    dot(x+5,y+36,3.5,color);text(line,x+16,y+37,14,color,'left',136)
@@ -93,8 +93,9 @@ function workAction(id){
  save();renderWorld(state)
 }
 function toDesk(i){
+ if(i>=6){openMode('room');visitUpper(i);return}
  const [x,z]=seats[i]
- if(zone()!=='warnet'){openMode('room');navigate(true,[x,z-2.34,0]);return}
+ if(camera.up||zone()!=='warnet'){openMode('room');navigate(true,[x,z-2.34,0]);return}
  Object.assign(camera,{x:x+.664,z:z-2.086,yaw:-.273,tilt:.271})
  openMode('room')
 }

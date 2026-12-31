@@ -11,6 +11,7 @@ function save(){
  savedAt=time
 }
 function home(){
+ if(camera.up)camera.up=false
  guide=null
  Object.assign(camera,{x:0,y:1.64,z:-1.22,yaw:0,tilt:.157})
 }
@@ -26,6 +27,7 @@ function openMode(next){
 }
 function use(){
  const t=target()
+ if(t==='terminal'){openOffice(camera.z>34?7:0);return}
  if(zone()==='toko'){storeAction(t==='walk'?'map':t);return}
  if(t.startsWith('inspect')){seePC(+t.slice(7));return}
  if(t==='ps'||t==='bench'){goBench(t==='ps');return}
@@ -44,6 +46,7 @@ function use(){
  if(vacancy(state)<0&&!order(state).pair){
   const i=dirty(state)
   if(i>=0){
+   if(i>=6){toDesk(i);return}
    const [x,z]=seats[i];Object.assign(camera,{x,z:z-2.34,yaw:0,tilt:.235})
    note('Bersihkan sisa makanan di '+pcno(i)+'.')
   }else if(state.pcs.some(p=>p.fault))openMode('service')
@@ -56,6 +59,7 @@ function use(){
 }
 function run(id){
  if(atFront()||trainingAction(id))return
+ if(id==='office'&&state.biz){openOffice();return}
  if(id==='options'){openSettings();return}
  if(id==='title'){titleMenu();return}
  fx('click')
@@ -65,7 +69,7 @@ function run(id){
  else if(id.startsWith('psCam')&&mode==='ps'){loungeView=+id.at(-1);closePS=false;psCamera();renderWorld(state)}
  else if(/^bay[0-4]$/.test(id)&&mode==='room'&&zone()==='kota')walkToBay(+id[3])
  else if(id==='walkto'){if(guide)guide=null;else navigate(zone()==='toko'||camera.x>17.6)}
- else if(id==='home'&&zone()!=='warnet'){openMode('room');navigate(true)}
+ else if(id==='home'&&(camera.up||zone()!=='warnet')){openMode('room');navigate(true)}
  else if(id==='audio'){toggleSound();soundMute(true)}
  else if(rigAction(id)||storeAction(id)||backupAction(id)){}
  else if(id==='quality'){probe.result='';probe.start=0;qualityCycle();resize();renderWorld(state)}
@@ -75,7 +79,7 @@ function run(id){
   openMode('room');if(id==='home')home()
  }else if(id==='pause'||id==='shop'||id==='reset')openMode(id)
  else if(id==='new'&&mode==='reset'){
-  state=fresh();passEnd=0;openMode('room');home();save()
+  state=state.biz?startBusiness(fresh()):fresh();passEnd=0;openMode('room');home();save()
  }else if(mode==='room'&&(id==='act'||id==='desk'))use()
  else if(mode==='cash'){
   until=-1
@@ -117,17 +121,27 @@ function move(dt){
  for(let k=0;k<steps;k++){
   if(!collides(camera.x+dx,camera.z))camera.x+=dx
   if(!collides(camera.x,camera.z+dz))camera.z+=dz
+  if(state.biz)elevation()
  }
 }
 function step(dt){
- if(document.hidden||mode!=='room'&&mode!=='cash'&&!watching)return
+ if(document.hidden)return
+ if(mode!=='room'&&mode!=='cash'&&mode!=='office'&&!watching){
+  if(state.biz&&!['pause','reset','settings','probe'].includes(mode)){time+=dt;animate(state,dt);advanceStreet(state,dt)}
+  return
+ }
  time+=dt
  if(mode==='cash'){animate(state,dt);advanceStreet(state,dt);ambience();return}
  const before=zone()
- if(!watching)move(dt)
+ if(!watching&&mode==='room')move(dt)
  if(before!==zone()) {fx('door',camera.x>12?24:0,12);note(locationName(),1.6)}
  const entered=state.served+state.lost,wasReady=state.arrive===0
+ const day=state.biz?.today.day,opened=state.biz&&isOpen(state)
  const event=tick(state,dt)
+ if(state.biz&&(day!==state.biz.today.day||opened&&!isOpen(state))){
+  note('Laporan tersedia di Kasir [K] • Keuangan',4);save()
+ }
+ if(mode==='office')refreshOffice(dt)
  advanceStreet(state,dt)
  if(watching&&(state.ps.broken||!state.ps.left)){watching=false;soundMute(true);closePS=!!state.ps.broken;renderWorld(state);drawHud()}
  if(event){
@@ -158,6 +172,7 @@ function loop(stamp){
   requestAnimationFrame(loop);return
  }
  step(dt)
+ if(!document.hidden&&state.biz&&!['room','cash','pause','reset','settings','ps'].includes(mode)&&!inLab()&&Math.floor(time*10)!==Math.floor((time-dt)*10))renderWorld(state)
  if(!document.hidden&&mode==='ps'){
   loungeTime+=dt
   if(watching){renderWorld(state);drawHud()}
@@ -179,6 +194,7 @@ window.addEventListener('keydown',e=>{
   return
  }
  if(frontLayer&&e.target===el('leave')&&(e.code==='Enter'||e.code==='Space'))return
+ if(mode==='office'){if(!e.repeat&&(e.code==='Escape'||e.code==='KeyK'))closeOffice();return}
  if(e.code.startsWith('Arrow'))e.preventDefault()
  if(e.repeat)return
  soundInit()
@@ -208,6 +224,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='KeyR')run('home')
   if(e.code==='KeyI')run('inspect0')
   if(e.code==='KeyG')run('stock')
+  if(e.code==='KeyK'&&state.biz)run('office')
   if(e.code==='KeyB')run('shop')
   if(e.code==='KeyP')run('ps')
   if(e.code==='KeyT')run('bench')

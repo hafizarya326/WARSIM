@@ -1,13 +1,16 @@
 {
   "name": "sore-net-3d",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "type": "module",
   "scripts": {
-    "test": "node build.mjs && node --test tests/core.test.mjs tests/actions.test.mjs tests/lighting.test.mjs tests/materials.test.mjs tests/interior.test.mjs tests/characters.test.mjs tests/hardware.test.mjs tests/city.test.mjs tests/final.test.mjs",
+    "test": "node build.mjs && node --test tests/core.test.mjs tests/actions.test.mjs tests/lighting.test.mjs tests/materials.test.mjs tests/interior.test.mjs tests/characters.test.mjs tests/hardware.test.mjs tests/city.test.mjs tests/final.test.mjs tests/business.test.mjs",
     "build": "node build.mjs",
     "test:browser": "node build.mjs && node tools/browser.cjs",
     "test:final": "node build.mjs && node tools/check-final.cjs && node tools/check-lighting.cjs && node tools/check-interior.cjs && node tools/check-characters.cjs && node tools/check-hardware.cjs && node tools/check-city.cjs",
+    "test:business": "node build.mjs && node tools/business.cjs",
+    "test:http": "node build.mjs && node tools/http.cjs",
+    "economy": "node tools/economy.mjs --before && node tools/economy.mjs && node tools/economy-report.mjs",
     "test:soak": "node build.mjs && node tools/soak.cjs",
     "perf": "node build.mjs && node tools/performance.cjs"
   },

@@ -72,6 +72,7 @@ function retail(i,x,night){
  if(camera.z>34.25&&Math.abs(camera.x-x)>4)return
  if(range>26){box(x,1.54,36.9,7.9,3.08,.1,'#454858');return}
  for(const n of [-1,1])neon(x+2*n,3.22,35.86,2.45,.07,.18,'#fff3cc')
+ if(i===0&&currentRoom?.biz?.branch){anggrek(x,currentRoom.biz.branch);return}
  box(x-1,.51,37.17,4.34,.96,1.045,color)
  box(x-1,1,37.17,4.42,.08,1.13,trim)
  box(x+3.24,1.17,36.56,.94,2.28,2.46,'#373948')

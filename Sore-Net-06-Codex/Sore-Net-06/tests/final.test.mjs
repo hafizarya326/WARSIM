@@ -66,7 +66,7 @@ test('Impor memeriksa data lama sebelum mengganti simpanan aktif',()=>{
 })
 test('HTML produksi memuat CSS, font dan karakter lokal tanpa kait instrumentasi',()=>{
  const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8')
- const html=read('Sore-Net-07.html')
+ const html=read('Sore-Net-08.html')
  assert.equal(html,read('dist/index.html'))
  for(const key of ['#front[data-screen=title]','data:font/woff;base64','const warga64=','SIL OPEN FONT LICENSE'])assert.ok(html.includes(key),key)
  assert.doesNotMatch(html,/window\.(qa|runTour|audit)\s*=|<(img|script|link)[^>]+(?:href|src)=["']https?:/)

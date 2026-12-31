@@ -1,6 +1,17 @@
 // Quarter-metre samples fit the cross aisles behind the gaming chairs.
 let guide=null
 function directions(x,z,fromX=camera.x,fromZ=camera.z){
+ if(camera.up&&fromX===camera.x&&fromZ===camera.z){
+  const first=floorRoute(-6.25,2.5,fromX,fromZ,true)
+  const end=floorRoute(x,z,-7,13,false)
+  return first.length&&end.length?[...first,[-7,2.5],[-7,13],...end]:[]
+ }
+ return floorRoute(x,z,fromX,fromZ,false)
+}
+// Route each segment on its own floor. Planning the crossing from a virtual
+// origin must not depend on which floor the player is currently standing on.
+function floorRoute(x,z,fromX,fromZ,upper){
+ const blocked=(u,v)=>cityBlock(u,v,upper,false)
  const cells=4,step=1/cells
  const qx=Math.round(fromX*cells),qz=Math.round(fromZ*cells)
  const hash=(a,b)=>a+48+(b+12)*192,from=hash(qx,qz)
@@ -10,12 +21,12 @@ function directions(x,z,fromX=camera.x,fromZ=camera.z){
   if(Math.hypot(a*step-x,b*step-z)<.78*step){
    const path=[];let p=[a,b]
    while(p){path.unshift([p[0]*step,p[1]*step]);p=seen.get(hash(...p))}
-   if(path.length&&collides(path[0][0],path[0][1]))path.shift()
+   if(path.length&&blocked(path[0][0],path[0][1]))path.shift()
    return path
   }
   for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const m=a+u,n=b+v,id=hash(m,n)
-   if(!seen.has(id)&&!collides(m*step,n*step)&&!collides((a+m)*step/2,(b+n)*step/2)){
+   if(!seen.has(id)&&!blocked(m*step,n*step)&&!blocked((a+m)*step/2,(b+n)*step/2)){
     q.push([m,n]);seen.set(id,[a,b])
    }
   }
@@ -38,6 +49,7 @@ function follow(dt){
   const x=camera.x+dx*u/d,z=camera.z+dz*u/d
   if(collides(x,z)){guide=null;note('Jalur tertutup. Geser lalu coba lagi.');return}
   camera.x=x;camera.z=z;walk-=u
+  if(state.biz)elevation()
   if(u>=d-.001)path.shift()
  }
  const aim=path[Math.min(path.length-1,2)]||[camera.x,camera.z+(guide.back?1:-1)]
@@ -53,16 +65,16 @@ function follow(dt){
 }
 // Fixed north-up orientation. The dot and its arrow track the actual camera.
 function walkToBay(i){
- const x=bayX(i),cross=x<12?0:24
+ const x=bayX(i),cross=x<12?0:24,z=i===0&&state.biz?.branch?34.25:35.5
  if(camera.z>=23.75){
-  guide=null;navigate(false,[x,35.5,0]);if(guide)guide.bay=i
+  guide=null;navigate(false,[x,z,0]);if(guide)guide.bay=i
   return
  }
  // Plan both halves through the zebra crossing, using a virtual path origin.
  const first=directions(cross,23),second=directions(cross,32.75,cross,23)
- const end=directions(x,35.5,cross,32.75)
+ const end=directions(x,z,cross,32.75)
  if(!first.length||!second.length||!end.length){note('Geser sedikit lalu coba lagi.');return}
- guide={path:[...first,...second,...end],dest:[x,35.5,0],bay:i}
+ guide={path:[...first,...second,...end],dest:[x,z,0],bay:i}
 }
 function streetMap(){
  if(zone()!=='kota'||H<465)return

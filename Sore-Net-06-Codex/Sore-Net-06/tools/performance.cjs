@@ -2,12 +2,13 @@
 // local, in-memory test pages. A fresh context isolates each cold load and tour.
 const {chromium}=require('playwright')
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
-const root=path.resolve(__dirname,'..'),folder=path.join(root,'docs/final')
+const root=path.resolve(__dirname,'..'),folder=path.join(root,'docs/business')
 fs.mkdirSync(folder,{recursive:true})
 const [platform='desktop',rounds='3',duration='8',filter='']=process.argv.slice(2)
 assert.ok(['desktop','mobile','software'].includes(platform))
 const seconds=Number(duration),software=platform==='software',mobile=platform==='mobile'
-const file=path.join(folder,filter?'pilot-'+platform+'.json':'perf-'+platform+'.json')
+const reference=process.argv.includes('--reference07')
+const file=path.join(folder,(reference?'reference07-':filter?'pilot-':'perf-')+platform+'.json')
 function measure(preset){
  if(['hd06','low06'].includes(preset))localStorage.setItem('sore-low',preset==='low06'?'on':'off')
  else localStorage.setItem('sore-options-07',JSON.stringify({preset}))
@@ -61,7 +62,7 @@ function measure(preset){
 const cache={}
 function fixture(old){
  if(cache[old])return cache[old]
- const raw=fs.readFileSync(path.join(root,'Sore-Net-0'+(old?'6':'7')+'.html'),'utf8')
+ const raw=fs.readFileSync(path.join(root,'Sore-Net-0'+(old?'6':reference?'7':'8')+'.html'),'utf8')
  // Use RAF-to-RAF intervals including the work just submitted. Do not time
  // page automation, menu clicks, downloads or the last partial frame.
  const hook=`

@@ -1,9 +1,20 @@
 const trees=[[7.8,13.45],[16.2,13.45],[8.1,21.45],[15.9,21.45],[-6.7,18.8],[30.8,18.8],[-2,32],[6.4,32],[18,32],[25.9,32]]
 const benches=[[8.4,15.51],[15.6,15.51],[8.4,19.92],[15.6,19.92]]
 const poles=[-6,1.6,6,18,22.4,30]
-const zone=(x=camera.x,z=camera.z)=>z<12&&x<=6.05?'warnet':z<12&&x>=17.95?'toko':'kota'
+const zone=(x=camera.x,z=camera.z)=>z<12&&x>=-6.05&&x<=6.05?'warnet':z<12&&x>=17.95?'toko':'kota'
 const locationName=()=>zone()==='warnet'?'Sore.net':zone()==='toko'?'Toko Rakit PC':Math.hypot(camera.x-12,camera.z-17.7)<6?'Taman Melati':camera.z>=34?bays[clamp(Math.floor((camera.x+8)/8),0,4)][0]:camera.z>23.6?'Jl. Kenanga':'Gang Melati'
-function cityBlock(x,z){
+function cityBlock(x,z,floor=camera.up,landing=camera.x< -6.3&&camera.y>5){
+ if(typeof state!=='undefined'&&state.biz&&owns(state,'upper')){
+  if(floor){
+   if(x< -5.7)return z<1.65||z>3.35||x< -7.76
+   return x>5.7||z< -1.65||z>11.5||upperSeats.some(([u,v])=>
+    inFootprint(x,z,.23,u,v,2.03,1)||inFootprint(x,z,.23,u,v-1.06,.8,.84))
+  }
+  if(x< -5.73&&z<12.27){
+   if(landing&&z>=1.65&&z<=3.35)return x< -7.76
+   return x< -7.76||x> -6.48||z<1.35
+  }
+ }
  if(x< -8||x>32||z< -1.77||z>37.55||districtBlock(x,z)||z<12.27&&(x< -5.73||x>29.73))return true
  if(z<12.27&&x<6.29){
   if(x< -5.73||x>5.73||z>11.53&&Math.abs(x)>1.01)return true
@@ -56,8 +67,10 @@ function skyFill(night){
 }
 function front(x,shop,night){
  const c=shop?'#38477c':'#126569',trim=shop?'#ffa551':'#ffd357'
+ if(shop||!currentRoom?.biz||!owns(currentRoom,'upper')){
  box(x,5.4,5,12.14,2.5,14.12,c)
  box(x,6.67,5,12.35,.25,14.38,trim)
+ }
  for(const n of [-1,1]){
   box(x+3.65*n,1.78,12.08,4.67,3.55,.11,c)
   box(x+3.61*n,1.82,12.15,3.98,2.04,.13,trim)
@@ -69,7 +82,7 @@ function front(x,shop,night){
  box(x,3.63,12.1,12.12,1.14,.23,c)
  sign(x,3.75,12.24,8.12,.85,shop?art.store:art.front,PI)
  for(let i=0;i<16;i++)box(x-5.63+i*.75,3.08,12.57,.758,.144,1.36,i%2?trim:'#fff3cf')
- sign(x,2.76,12.20,1,.33,art.door,PI)
+ sign(x,2.76,12.20,1,.33,!shop&&currentRoom.biz&&!isOpen(currentRoom)?art.closed:art.door,PI)
 }
 function tree(x,z,i){
  if(!visible(x,2,z,3.43))return
@@ -111,7 +124,7 @@ function buildings(night){
 }
 function cityStatic(night){
  const outside=zone()==='kota'
- night=daylight(currentRoom.elapsed).dark>.29
+ night=daylight(currentRoom.elapsed,!!currentRoom.biz).dark>.29
  if(studio)ground(camera.x,camera.z,166,166,art.noiseSky,17)
  ground(12,18,44,42,art.pave,-.04)
  for(let n=0;n<10;n++){

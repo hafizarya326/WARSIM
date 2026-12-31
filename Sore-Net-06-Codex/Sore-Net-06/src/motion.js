@@ -62,6 +62,8 @@ function leaving(e){
  }else visitor(e.id,e.x,e.z,e.t,e.pad,true)
 }
 function queueActors(s){
+ for(const e of s.exits)if(!e.upper)leaving(e)
+ if(s.biz&&!isOpen(s))return
  const o=order(s),id=o.id,duration=s.gap||4.2,f=1-s.arrive/duration
  if(s.arrive>0){
   if(f<.28)person(-.57,3.23,id,.23,0,0,-1,0,false,false,{state:'antre'})
@@ -92,5 +94,5 @@ function queueActors(s){
  socialArrival(s,entering,next,rush)
  if(entering===1)person(-.43,rush?7.55:5.68,next,.12,0,0,-1,0,false,false,{state:'antre',glance:.46*sin(time*.9)})
  else walk(next,[[-.44,11.96],[-.47,8.08],[-.43,rush?7.55:5.68]],entering,-1,4,'door')
- for(const e of s.exits)leaving(e)
+
 }

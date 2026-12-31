@@ -268,6 +268,7 @@ function headset(x,z,col,detail,worn){
  if(detail)lead([[x-.109,.959,z],[x-.086,.906,z-.088],[x-.054,.91,z-.11]],.009,steel)
 }
 function screenImage(pc){
+ if(pc.off)return art.off
  if(pc.fault)return art.fix
  if(pc.id>=0&&!pc.left)return art.clean
  if(equipment(pc).missing)return art.off

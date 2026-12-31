@@ -13,7 +13,7 @@ async function check(){
   await page.context().setOffline(true)
   const key=k=>page.keyboard.press(k)
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('sorenet-3d-v4')))
-  await page.goto(file('Sore-Net-07.html'))
+  await page.goto(file('Sore-Net-08.html'))
   await page.locator('#title button.primary').click()
   for(const k of ['e','3','Enter'])await key(k)
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sorenet-3d-v4')).pcs[0].age>=5)
@@ -28,7 +28,7 @@ async function check(){
   ticket.pcs=Array.from({length:6},(_,id)=>({...active,id,left:id===5?.35:20,age:5}))
   ticket.served=6
   await page.addInitScript(s=>{
-   if(location.href.endsWith('Sore-Net-07.html')&&!sessionStorage.getItem('rearSeat')){
+   if(location.href.endsWith('Sore-Net-08.html')&&!sessionStorage.getItem('rearSeat')){
     localStorage.setItem('sorenet-3d-v4',JSON.stringify(s))
     sessionStorage.setItem('rearSeat','loaded')
    }

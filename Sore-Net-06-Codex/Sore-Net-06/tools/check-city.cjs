@@ -45,7 +45,7 @@ window.qa={
  get nav(){return buttons.find(b=>b.id==='walkto')}
 }
 `
-const source=fs.readFileSync(path.resolve(__dirname,'../Sore-Net-07.html'),'utf8')
+const source=fs.readFileSync(path.resolve(__dirname,'../Sore-Net-08.html'),'utf8')
 const html=source.replace('resize();initArt();',hook+'resize();initArt();').replace('function loop(stamp){','function loop(stamp){return;')
 const shots={
  taman:[12,22.7,Math.PI,-.079,17.45,19],

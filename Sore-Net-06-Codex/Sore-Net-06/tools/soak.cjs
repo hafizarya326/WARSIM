@@ -3,7 +3,7 @@
 const {chromium}=require('playwright')
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
-const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/final')
+const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/business')
 fs.mkdirSync(out,{recursive:true})
 async function main(){
  const {fresh,hire,charge,restore}=await import('../src/core.js')
@@ -25,7 +25,7 @@ async function main(){
   },seed)
   p.on('pageerror',e=>errors.push(e.message))
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
-  await p.goto(pathToFileURL(path.join(root,'Sore-Net-07.html')).href)
+  await p.goto(pathToFileURL(path.join(root,'Sore-Net-08.html')).href)
   await p.click('#continue')
   report.gpu=await p.evaluate(()=>{const gl=hd.getContext('webgl2');return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)})
   const read=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('sorenet-3d-v4')))

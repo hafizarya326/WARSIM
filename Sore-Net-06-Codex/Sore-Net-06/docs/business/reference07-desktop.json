@@ -1,0 +1,89 @@
+{
+  "platform": "desktop",
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "chrome": "159.0.8154.113",
+  "seconds": 8,
+  "started": "2026-12-31T08:00:06.544Z",
+  "runs": [
+    {
+      "preset": "medium",
+      "run": 1,
+      "bytes": 919091,
+      "load": 9929,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolved": "medium",
+      "heapMiB": 106.34,
+      "textureMiB": 83.21,
+      "frames": 169,
+      "seconds": 8.011,
+      "fps": 21.1,
+      "low1": 5.69,
+      "p50": 50.1,
+      "p95": 83.3,
+      "p99": 134,
+      "calls": 61.5,
+      "triangles": 136814,
+      "sizes": [
+        "1327x746",
+        "1208x679",
+        "1088x612",
+        "969x545",
+        "916x515"
+      ]
+    },
+    {
+      "preset": "medium",
+      "run": 2,
+      "bytes": 919091,
+      "load": 5910,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolved": "medium",
+      "heapMiB": 117.2,
+      "textureMiB": 82.75,
+      "frames": 184,
+      "seconds": 8.028,
+      "fps": 22.92,
+      "low1": 7.02,
+      "p50": 50,
+      "p95": 67,
+      "p99": 84.1,
+      "calls": 60.42,
+      "triangles": 132962,
+      "sizes": [
+        "1208x679",
+        "1088x612",
+        "969x545",
+        "916x515"
+      ]
+    },
+    {
+      "preset": "medium",
+      "run": 3,
+      "bytes": 919091,
+      "load": 5351,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolved": "medium",
+      "heapMiB": 97.99,
+      "textureMiB": 82.75,
+      "frames": 185,
+      "seconds": 8.028,
+      "fps": 23.04,
+      "low1": 7.46,
+      "p50": 50,
+      "p95": 67.2,
+      "p99": 84.1,
+      "calls": 60.97,
+      "triangles": 137150,
+      "sizes": [
+        "1208x679",
+        "1088x612",
+        "969x545",
+        "916x515"
+      ]
+    }
+  ],
+  "errors": []
+}

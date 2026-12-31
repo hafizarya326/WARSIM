@@ -21,23 +21,27 @@ function button(id,t,x,y,w,h,bg=gold,fg=deep,on=true){
 }
 function inside(x,y,b){return x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h}
 function target(){
+ if(state.biz?.branch&&camera.z>34&&Math.abs(camera.x-bayX(0))<3.75)return 'terminal'
  if(zone()==='toko')return storeTarget()
  if(zone()!=='warnet')return 'walk' 
- if(Math.hypot(camera.x+4.56,camera.z-9.48)<1.27)return 'bench'
- if(Math.hypot(camera.x-4.57,camera.z-9.47)<1.18)return 'ps'
+ if(!camera.up&&Math.hypot(camera.x+4.56,camera.z-9.48)<1.27)return 'bench'
+ if(!camera.up&&Math.hypot(camera.x-4.57,camera.z-9.47)<1.18)return 'ps'
  let near=Infinity,id=-1
  for(let i=0;i<state.pcs.length;i++){
-  const p=state.pcs[i],[x,z]=seats[i]
+  if(!!camera.up!==(i>=6))continue
+  const p=state.pcs[i],[x,z]=deskAt(i)
   const d=Math.hypot(camera.x-x,camera.z-(z-.60))
   if(p.id>=0&&(!p.left||p.fault||p.ask)&&d<2.24&&d<near){near=d;id=i}
  }
  if(id>=0)return state.pcs[id].left?'task'+id:'clean'+id
- if(Math.abs(camera.x)>1.13){
+ if(camera.up||Math.abs(camera.x)>1.13){
   let best=2.16,slot=-1
-  state.pcs.forEach((p,i)=>{const [x,z]=seats[i],d=Math.hypot(camera.x-x,camera.z-z+.35)
+  state.pcs.forEach((p,i)=>{if(!!camera.up!==(i>=6))return;const [x,z]=deskAt(i),d=Math.hypot(camera.x-x,camera.z-z+.35)
    if(d<best){slot=i;best=d}})
   if(slot>=0)return 'inspect'+slot
  }
+ if(camera.up)return 'walk'
+ if(state.biz&&camera.z<.07&&Math.abs(camera.x)<2.19&&(camera.x>.71||!isOpen(state)))return 'terminal'
  if(Math.abs(camera.x)<2.19&&camera.z<.07)return 'counter'
  return 'walk'
 }
@@ -49,10 +53,11 @@ function hudRoom(){
  if(mode==='room'&&zone()==='warnet'&&camera.z>=.4){
   const pins=[]
   for(let i=0;i<state.pcs.length;i++){
-   const p=state.pcs[i],[x,z]=seats[i],v=project(x,1.78,z)
+   if(!!camera.up!==(i>=6))continue
+  const p=state.pcs[i],[x,z]=deskAt(i),v=project(x,camera.up?6.13:1.78,z)
    if(!v||v[2]>6||v[2]<.4||v[0]<56||v[0]>W-56||v[1]<top-4||v[1]>H-(short?90:146)||pins.some(a=>Math.abs(a[0]-v[0])<116&&Math.abs(a[1]-v[1])<30))continue
    pins.push(v)
-   const title=pcno(i)+(equipment(p).missing?' · Kosong':p.fault?' · Mati':p.id<0?' · Siap':p.left?' · '+Math.ceil(p.left)+' dtk':' · Kotor')
+   const title=pcno(i)+(equipment(p).missing?' · Kosong':p.fault?' · Mati':p.off?' · Mati':p.id<0?' · Siap':p.left?' · '+Math.ceil(p.left)+' dtk':' · Kotor')
    const ink=p.fault||p.id>=0&&!p.left?peach:p.left?gold:aqua
    plate(v[0]-55,v[1]-13,110,26,9)
    dot(v[0]-43,v[1],3,ink)
@@ -94,7 +99,8 @@ function hudRoom(){
   action='act';cap=n>=0?'Lihat '+components[n]:tgt==='checkout'?'Bayar di kasir':'Petunjuk toko'
   desc=n>=0?'Rak '+components[n]+'   /   '+count(state.stock.slice(3*n,3*n+3))+' di gudang':tgt==='checkout'?'Reno    /    '+rp(total(state.cart)):'Dekati rak atau pilih tujuan.'
  }
- if(guide){cap='Stop jalan';desc=guide.bay!==undefined?'Menuju '+bays[guide.bay][0]:guide.dest&&!guide.back?'Berjalan di toko':guide.back?'Menuju kasir warnet':'Menuju Toko Rakit PC';action='walkto';on=true}
+ if(tgt==='terminal'){cap='Komputer kasir';desc='Sore.net   /   Kelola bisnis';action='act'}
+ if(guide){cap='Stop jalan';desc=guide.upper?'Menuju lantai dua':guide.bay!==undefined?'Menuju '+bays[guide.bay][0]:guide.dest&&!guide.back?'Berjalan di toko':guide.back?'Menuju kasir warnet':'Menuju Toko Rakit PC';action='walkto';on=true}
  const ticket=near&&hasPC&&!state.auto&&!state.arrive&&!guide
  bottomBar(phone,short,action,cap,desc,on,ticket?o:null)
  if(!near){dot(W/2,H/2,3.5,deep);dot(W/2,H/2,2,milk)}
@@ -161,6 +167,7 @@ function cashDesk(){
 function business(){
  const wide=W>=600&&W>H*1.1,w=wide?765:402,h=wide?420:657,end=panel(w,h)
  glyph('desk',29,31,22,gold);text('Kelola usaha',50,31,23,milk)
+ if(state.biz)button('office','Komputer kasir',w-207,11,142,39,aqua,deep)
  button('back','×',w-55,11,40,39,coal,milk)
  text('Kas  '+rp(state.cash)+'    ·    Rekor  '+rp(state.peak),18,70,16,aqua,'left',w-35)
  staff.forEach((a,i)=>{
@@ -230,7 +237,7 @@ function pauseMenu(){
 }
 function drawHud(){
  buttons=[];g.clearRect(0,0,W,H)
- if(atFront())return
+ if(atFront()||mode==='office')return
  if(training)el('coach').hidden=mode!=='room'
  if(mode==='probe'){probeHud();return}
  if(mode==='room')cityRain()

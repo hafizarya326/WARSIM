@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {startBusiness,manage} from '../src/core.js'
 const code=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8').split('<script>')[1].split('</script>')[0].replace('(()=>{','').replace('})();','')
 // Minimal drawing adapter. Tests input dispatch and geometry without installing a browser.
 function game(w,h,extras={}){
@@ -9,7 +10,7 @@ function game(w,h,extras={}){
  const canvas={getContext:()=>ctx,style:{},addEventListener:on}
  const document={getElementById:()=>canvas,createElement:()=>canvas,addEventListener:on}
  const api=Function('document','window','localStorage','requestAnimationFrame','navigator',code+
-  '\nreturn {read:()=>({state,mode,camera,buttons,notice,money,time,probe,soundOn,lowSpec}),step,stopProbe,advanceProbe,shout,fx,directions,collides,seats,machine,screenImage,art};')(document,{innerWidth:w,innerHeight:h,addEventListener:on,...extras},{getItem:()=>null,setItem:noop},noop,{maxTouchPoints:0})
+  '\nreturn {read:()=>({state,mode,camera,buttons,notice,money,time,probe,soundOn,lowSpec}),step,stopProbe,advanceProbe,shout,fx,directions,collides,seats,machine,screenImage,art,visitUpper,walkToBay};')(document,{innerWidth:w,innerHeight:h,addEventListener:on,...extras},{getItem:()=>null,setItem:noop},noop,{maxTouchPoints:0})
  function click(id){
   const b=api.read().buttons.find(b=>b.id===id)
   assert.ok(b,'Tombol tidak ditemukan '+id)
@@ -19,6 +20,34 @@ function game(w,h,extras={}){
  const key=code=>{callbacks.keydown({code});callbacks.keyup({code})}
  return {...api,click,key,callbacks}
 }
+test('Naik manual, benturan meja, lalu navigasi dari lantai dua langsung ke Anggrek',()=>{
+ const {read,callbacks,step,collides,visitUpper,walkToBay}=game(800,600)
+ const {state:s,camera:c}=read()
+ s.cash=s.peak=9000000
+ startBusiness(s);s.biz.level=8
+ assert.ok(manage(s,'buy','upper'));assert.ok(manage(s,'buy','branch'))
+ Object.assign(c,{x:-7,z:13,yaw:Math.PI})
+ const walk=n=>{
+  for(let j=0;j<n;j++){
+   const prev={...c}
+   step(.05)
+   assert.ok(Math.abs(c.y-prev.y)<.14)
+   assert.ok(Math.hypot(c.x-prev.x,c.z-prev.z)<.23)
+   assert.equal(collides(c.x,c.z),false)
+  }
+ }
+ callbacks.keydown({code:'KeyW'});walk(56);callbacks.keyup({code:'KeyW'})
+ assert.ok(Math.abs(c.y-5.99)<.001)
+ c.yaw=0
+ callbacks.keydown({code:'KeyD'});walk(10);callbacks.keyup({code:'KeyD'})
+ assert.ok(c.up)
+ visitUpper(7);walk(65)
+ assert.ok(Math.abs(c.x+1.35)<.01)
+ callbacks.keydown({code:'KeyW'});walk(20);callbacks.keyup({code:'KeyW'})
+ assert.ok(c.z>6.3&&c.z<7.1)
+ walkToBay(0);walk(450)
+ assert.ok(!c.up&&Math.abs(c.x+4)<.01&&Math.abs(c.z-34.25)<.01)
+})
 for(const [w,h] of [[1366,768],[390,844],[360,640],[740,360]]){
  test('Alur kasir dan pegawai melalui tombol layar '+w+' × '+h,()=>{
   const {click,read,step,key}=game(w,h)

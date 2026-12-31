@@ -123,7 +123,7 @@ function samplePose(rig,p,actor,t){
 }
 function placePose(rig,pose,p,actor,matrices){
  const c=cos(p.a),s=sin(p.a),{h,w}=actor
- const world=[c*w,0,-s*h,0,h,0,s*w,0,c*h],origin=[p.x,0,p.z]
+ const world=[c*w,0,-s*h,0,h,0,s*w,0,c*h],origin=[p.x,p.lift||0,p.z]
  const at=pt=>plus3(origin,apply3(world,pt))
  for(let j=0;j<rig.parents.length;j++){
   const m=combine3(world,pose.rot[j]),v=minus3(at(pose.points[j]),apply3(m,rig.rest[j]))

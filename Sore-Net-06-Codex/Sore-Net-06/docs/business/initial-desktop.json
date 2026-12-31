@@ -1,0 +1,90 @@
+{
+  "platform": "desktop",
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "chrome": "159.0.8154.113",
+  "seconds": 8,
+  "started": "2026-12-31T07:58:46.129Z",
+  "runs": [
+    {
+      "preset": "medium",
+      "run": 1,
+      "bytes": 967274,
+      "load": 10157,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolved": "medium",
+      "heapMiB": 93.2,
+      "textureMiB": 84.8,
+      "frames": 163,
+      "seconds": 8.011,
+      "fps": 20.35,
+      "low1": 3.07,
+      "p50": 50.1,
+      "p95": 83.7,
+      "p99": 217.4,
+      "calls": 61.02,
+      "triangles": 133440,
+      "sizes": [
+        "1327x746",
+        "1208x679",
+        "1088x612",
+        "969x545",
+        "916x515"
+      ]
+    },
+    {
+      "preset": "medium",
+      "run": 2,
+      "bytes": 967274,
+      "load": 9904,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolved": "medium",
+      "heapMiB": 94.43,
+      "textureMiB": 82.75,
+      "frames": 126,
+      "seconds": 8.079,
+      "fps": 15.6,
+      "low1": 5.2,
+      "p50": 66.7,
+      "p95": 150.5,
+      "p99": 167.3,
+      "calls": 61.24,
+      "triangles": 136272,
+      "sizes": [
+        "1208x679",
+        "1088x612",
+        "969x545",
+        "916x515"
+      ]
+    },
+    {
+      "preset": "medium",
+      "run": 3,
+      "bytes": 967274,
+      "load": 10179,
+      "gpu": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "resolved": "medium",
+      "heapMiB": 94.22,
+      "textureMiB": 83.21,
+      "frames": 145,
+      "seconds": 8.028,
+      "fps": 18.06,
+      "low1": 4.98,
+      "p50": 50.2,
+      "p95": 100.2,
+      "p99": 133.8,
+      "calls": 60.99,
+      "triangles": 135332,
+      "sizes": [
+        "1327x746",
+        "1208x679",
+        "1088x612",
+        "969x545",
+        "916x515"
+      ]
+    }
+  ],
+  "errors": []
+}

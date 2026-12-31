@@ -18,14 +18,20 @@ function backupAction(id){
   const f=document.createElement('input')
   f.type='file';f.accept='.json,application/json'
   f.onchange=async()=>{
-   if(!f.files?.length)return
-   try{const file=f.files[0],raw=file.size<=18000?await file.text():'';if(mode==='backup')stageSave(raw)}catch{stageSave(null)}
+   try{
+    if(!f.files?.length)return
+    const file=f.files[0],raw=file.size<=131072?await file.text():''
+    if(mode==='backup')stageSave(raw)
+   }catch{if(mode==='backup')stageSave(null)}
+   finally{f.remove()}
   }
+  f.hidden=true;document.body.appendChild(f)
+  f.addEventListener('cancel',()=>f.remove(),{once:true})
   f.click()
  }else if(id==='legacySave'){
   try{stageSave(localStorage.getItem('sorenet-3d-v3')||localStorage.getItem('sorenet-3d-v2'))}catch{stageSave(null)}
  }else if(id==='confirmSave'&&loadCandidate){
-  state=loadCandidate;loadCandidate=null;passEnd=0;home();openMode('room');note('Simpanan dimuat.');save()
+  state=startBusiness(loadCandidate);loadCandidate=null;passEnd=0;home();openMode('room');note('Simpanan dimuat.');save()
  }else return false
  return true
 }

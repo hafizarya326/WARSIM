@@ -10,10 +10,10 @@ function smoothLight(a,b,x){
  const t=Math.min(1,Math.max(0,(x-a)/(b-a)))
  return t*t*(3-2*t)
 }
-function daylight(elapsed){
+function daylight(elapsed,continuous=false){
  // Game skips 02:00 to 11:00. Fade up over the first nine game minutes on reopening.
- const hour=11+(2+elapsed/22)%15
- const dusk=smoothLight(14,17.5,hour),dark=smoothLight(17.35,19.45,hour)+1-smoothLight(11,11.15,hour)
+ const hour=continuous?(13+elapsed/22)%24:11+(2+elapsed/22)%15
+ const dusk=smoothLight(14,17.5,hour),dark=smoothLight(17.35,19.45,hour)+1-smoothLight(continuous?5:11,continuous?7:11.15,hour)
  const gold=dusk*(1-dark)
  return {hour,dark,gold,shiftX:(1.14+1.28*dusk)*(1-dark)+.32*dark,
   shiftZ:(.76-.14*(hour-13))*(1-dark)+.21*dark}

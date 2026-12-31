@@ -2,8 +2,8 @@
 const {chromium}=require('playwright')
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
-const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/final')
-const url=pathToFileURL(path.join(root,'Sore-Net-07.html')).href
+const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/business/regression')
+const url=pathToFileURL(path.join(root,'Sore-Net-08.html')).href
 fs.mkdirSync(out,{recursive:true})
 async function main(){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined})
@@ -19,6 +19,10 @@ async function main(){
    page.on('request',r=>{if(/^https?:/.test(r.url()))report.requests.push(r.url())})
   }
   watch(p)
+  // Enable Playwright's file chooser interception before any user gesture.
+  // Registering the first listener and dispatching a click together can race.
+  let picker=null
+  p.on('filechooser',file=>{picker=file})
   await p.addInitScript(()=>{
    window.loading=[]
    new MutationObserver(changes=>{
@@ -120,9 +124,13 @@ async function main(){
   const backup=JSON.parse(fs.readFileSync(await download.path(),'utf8'))
   assert.equal(backup.cash,25000)
   const upload=async data=>{
-   const [file]=await Promise.all([p.waitForEvent('filechooser'),click(681,361)])
+   picker=null
+   const pending=p.waitForEvent('filechooser')
+   await click(681,361)
+   const file=await pending
+   assert.equal(picker,file)
    await file.setFiles({name:'uji.json',mimeType:'application/json',buffer:Buffer.from(data)})
-   await p.waitForTimeout(220)
+   await p.waitForFunction(()=>!document.querySelector('input[type=file]'))
   }
   await upload('{"bad":')
   await click(683,561)
@@ -214,7 +222,7 @@ async function main(){
   assert.equal((await phoneSave()).cash,beforeTouch.cash)
   assert.deepEqual((await phoneSave()).stock,beforeTouch.stock)
   ok('Tutorial sentuh sampai pembelian dengan simpanan aktif, lanjutkan dengan kas dan stok semula')
-  await phone.goto(pathToFileURL(path.join(out,'index.html')).href)
+  await phone.goto(pathToFileURL(path.join(root,'docs/final/index.html')).href)
   const gallery=await phone.locator('[data-shot]').all()
   assert.equal(gallery.length,18)
   for(const item of gallery){

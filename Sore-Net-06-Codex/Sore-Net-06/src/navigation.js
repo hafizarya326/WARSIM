@@ -32,6 +32,8 @@ function inFootprint(x,z,r,u,v,w,d){
  return dx*dx+dz*dz<r*r
 }
 function floorBlocked(s,x,z,r=.23,swept=false,dini=-1.91){
+ if(s.biz&&owns(s,'waiting')&&inFootprint(x,z,r,5.46,2.41,.57,2.04))return true
+ if(s.biz&&owns(s,'vip')&&inFootprint(Math.abs(x),z,r,3.68,8.1,.09,2.48))return true
  for(const shape of cafeBounds)if(inFootprint(x,z,r,...shape))return true
  for(const [u,v,k] of cafeCircles)if((x-u)**2+(z-v)**2<(k+r)**2)return true
  for(let i=0;i<seats.length;i++){

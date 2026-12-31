@@ -5,7 +5,7 @@ function decorArt(){
 const billKey={}
 let invoice='',billTexture
 function till(s){
- const o=order(s),str=o.id+o.who+o.item+o.price+o.pair+o.paid+o.i
+ const o=order(s),closed=!!s.biz&&!isOpen(s),str=Number(closed)+'-'+o.id+o.who+o.item+o.price+o.pair+o.paid+o.i
  if(invoice!==str){
   invoice=str
   billTexture=tex(814,454,(c,w,h)=>{
@@ -14,8 +14,13 @@ function till(s){
    sunset(c,54,50,26)
    stamp(c,'SORE.NET',99,53,36,milk,'left',239,'italic 900')
    stamp(c,'BILLING    /    01',357,52,24,'#aec1db')
-   disc(c,659,52,8,acid);stamp(c,'AKTIF',679,53,24,acid)
+   disc(c,659,52,8,closed?peach:acid);stamp(c,closed?'TUTUP':'AKTIF',679,53,24,acid)
    fill(c,29,96,756,2,'#42485b')
+   if(closed){
+    stamp(c,'WARNET TUTUP',407,212,59,milk,'center')
+    stamp(c,'Kelola jam buka di komputer kasir',407,306,34,acid,'center')
+    return
+   }
    stamp(c,'#'+String(o.id+1).padStart(4,'0')+'    '+o.who,37,143,35,milk,'left',410)
    fill(c,537,119,237,50,'#263854',9)
    stamp(c,o.pair?'PS LOUNGE':o.i>=0?pcno(o.i)+'   /   '+types[o.tier]:'ANTREAN',656,146,25,'#9cdaff','center',215)
@@ -71,13 +76,13 @@ function bubble(x,y,z,msg,fill=milk){
 }
 function chatting(s){
  if(zone()==='toko'&&camera.z<6.5&&time%12<4){bubble(24,2.035,1.61,count(s.cart)?'Sudah lengkap, Bang?':'Silakan cek rak dulu.');return}
- if(zone()!=='warnet')return
+ if(zone()!=='warnet'||camera.up||s.biz&&!isOpen(s))return
  const near=camera.z<.4,front=order(s)
  const loud=speakingUntil>time
  if(loud){
   const i=s.pcs.findIndex(p=>p.left>0&&p.age>=5)
   if(near||i<0)bubble(-.9,1.96,3.18,line,gold)
-  else bubble(seats[i][0],2.12,seats[i][1]-1.06,line,gold)
+  else bubble(deskAt(i)[0],2.12,deskAt(i)[1]-1.06,line,gold)
  }else if(near&&s.arrive===0&&time%10<4.25){
   const msg=s.patience<9?'Bang, udah lama nih!':front.pair?'Dua stik ya, Bang!':front.regular?'Bang, seperti kemarin ya!':
    vacancy(s)<0?'Penuh ya? Aku tunggu dulu.':period(s).night?'Paket malam masih ada?':s.served===0?'Bang, satu jam ya!':'Masih ada yang kosong?'
@@ -94,7 +99,7 @@ function chatting(s){
   }
   s.pcs.forEach((p,i)=>{
    if(!p.left||p.age<4.9)return
-   const [x,z]=seats[i]
+   const [x,z]=deskAt(i)
    const t=(time+i*1.9)%16
    if(p.fault||p.ask||t<2.15)bubble(x,2.183,z-1.05,p.fault?'Bang, PC mati!':p.ask?'Bang, tambah 1 jam!':p.left<2?'Selesai juga!':['Salip dari kiri!','Lompat sekarang!','Tugasnya sudah kukirim.','Oper ke sini!'][p.id%4],p.fault?peach:p.ask?gold:milk)
   })

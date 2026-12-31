@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const assert=require('node:assert/strict')
 const out=path.resolve(__dirname,'../docs/characters')
-const file=fs.readFileSync(path.resolve(__dirname,'../Sore-Net-07.html'),'utf8')
+const file=fs.readFileSync(path.resolve(__dirname,'../Sore-Net-08.html'),'utf8')
 const hook=`
 window.qa={
  advance(dt=0){
@@ -88,7 +88,8 @@ async function main(){
   assert.ok(back.actors.some(a=>a[5]===1&&a[1]==='siaga'))
   assert.equal(await page.evaluate(()=>qa.data.cleaned),1)
   assert.deepEqual(errors,[])
-  fs.writeFileSync(path.join(out,'../final/characters.json'),JSON.stringify({browser:browser.version(),records},null,2)+'\n')
+  fs.mkdirSync(path.join(out,'../business/regression'),{recursive:true})
+  fs.writeFileSync(path.join(out,'../business/regression/characters.json'),JSON.stringify({browser:browser.version(),records},null,2)+'\n')
   console.log('OK',records.length,'langkah, skinning GPU, antrean, pembayaran, 8 pemain, gangguan dan pegawai')
   await page.goto(pathToFileURL(path.join(out,'index.html')).href)
   const tabs=await page.locator('[data-shot]').all()

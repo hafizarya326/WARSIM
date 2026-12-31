@@ -1,0 +1,53 @@
+#office{position:fixed;inset:0;z-index:3;padding:clamp(6px,3vh,40px) clamp(6px,3vw,50px);background:#060c1da8;display:grid;place-items:center;color:var(--paper);font:15px/1.4 'Sore Sans',sans-serif}
+#office *{box-sizing:border-box}
+.terminal{width:min(1080px,100%);height:min(760px,94vh);border-radius:22px;border:1px solid #92d6fa46;overflow:hidden;display:grid;grid-template:65px minmax(0,1fr) / 206px minmax(0,1fr);background:#101629;box-shadow:0 18px 100px #03031588}
+#office header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;grid-column:1/-1;border-bottom:1px solid var(--line);background:#131e33;gap:12px}
+#office header strong{font-size:26px;letter-spacing:-1px;color:var(--sun)}
+#office header strong span,#office em,#office b.good{color:var(--mint);font-style:normal}
+#clockLabel{font-weight:bold;font-size:14px}
+#office button{display:inline-flex;justify-content:center;border:1px solid #92a9d042;border-radius:10px;min-height:39px;padding:8px 14px;cursor:pointer;background:#24334e;color:var(--paper);font:700 14px 'Sore Sans',sans-serif;touch-action:manipulation}
+#office button:hover:not(:disabled),#office button:focus-visible{border-color:var(--mint);filter:brightness(1.17)}
+#office button:disabled{opacity:.58;cursor:default}
+#office button.main{background:var(--sun);color:#101629}
+#office header button{font-size:23px;line-height:1}
+#apps{width:100%;grid-column:1;grid-row:2;min-width:0;display:flex;flex-direction:column;gap:5px;overflow:auto;border-right:1px solid var(--line);padding:18px 12px;background:#121b2e}
+#apps button{text-align:left;display:flex;justify-content:flex-start;gap:0;backdrop-filter:none;transform:none;flex-shrink:0;white-space:nowrap;background:transparent;border:0;color:#c3cce1;padding:12px}
+#apps small{color:inherit;font-size:11px;opacity:.73;margin-right:9px}
+#apps button[aria-current=true],#workarea button.selected{background:var(--mint);color:#112239}
+#workarea{overflow:auto;outline:0;padding:22px 26px 32px;scrollbar-color:#384d63 transparent;overscroll-behavior:contain;font-variant-numeric:tabular-nums}
+#workarea h1,#workarea h2,#workarea p{margin:0}
+#workarea h1{transform:none;font-size:26px;letter-spacing:-.7px}
+#workarea h2{font-size:17px;margin-bottom:10px}
+#workarea .office-head,#workarea .line,#workarea .actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#workarea .office-head{margin-bottom:18px;flex-wrap:wrap}
+#workarea .actions{justify-content:flex-start;flex-wrap:wrap;gap:6px}
+#workarea article,#workarea .metric{background:#19253b;border-radius:15px;padding:17px;border:1px solid #93bdd417;margin:0 0 12px;min-width:0}
+#workarea .metrics,#workarea .columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px}
+#workarea .columns{grid-template-columns:1fr 1fr}
+#workarea .metric b{display:block;font-size:clamp(16px,1.65vw,23px);margin-top:4px;overflow-wrap:anywhere}
+#workarea p,#workarea small,#workarea .metric span{font-size:14px;line-height:1.5;color:#b2c5dc}
+#workarea .metric:first-child{background:linear-gradient(120deg,#19635f,#1d414c)}
+#workarea .line{padding:9px 0;border-top:1px solid #ffffff12;flex-wrap:wrap}
+#workarea .line>div:first-child{flex:1;min-width:125px}
+#workarea .line b:last-child,#workarea .amber{color:var(--sun)}
+#workarea .chart{display:flex;justify-content:space-around;gap:5px;align-items:end;height:136px;background:repeating-linear-gradient(0deg,#ffffff0c 0 1px,transparent 1px 34px)}
+#workarea .chart div{flex:1;text-align:center;color:#bdd3e4;font-size:12px}
+#workarea .chart i{display:block;background:#72dbcc;border-radius:5px 5px 0 0;margin:5px auto;width:69%;max-width:64px}
+#workarea .chart div:last-child i{background:var(--sun)}
+#workarea canvas{position:static;width:100%;height:auto;max-height:34vh;object-fit:contain;border-radius:10px;background:#0b1220;margin:10px 0}
+@media(max-width:790px),(max-height:490px){
+ #office{padding:0;display:block}
+ .terminal{height:100%;width:100%;border:0;border-radius:0;grid-template:55px 54px minmax(0,1fr)/minmax(0,1fr)}
+ #apps{padding:6px 10px;flex-direction:row;border-bottom:1px solid var(--line);scrollbar-width:none}
+ #apps button{padding:8px 11px}
+ #apps small{display:none}
+ #office header{padding:6px 12px}
+ #clockLabel{font-size:12px}
+ #office header strong{font-size:20px}
+ #workarea{padding:14px}
+ #workarea .metrics{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+ #workarea .columns{display:block}
+ #workarea .metric,#workarea article{padding:12px;margin-bottom:8px}
+ #workarea .chart div{font-size:10px}
+ #workarea h1{font-size:22px}
+}

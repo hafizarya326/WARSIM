@@ -56,7 +56,8 @@ function renderCrowd(s){
  for(const p of crowd){
   const {x,z,id,a,actor,sit,walking}=p
   if(!studio){
-   legacyPerson(x,z,id,a,p.motion,sit,p.staffId,p.offer,p.pad,p.rider)
+   const y=camera.y;camera.y-=p.lift||0
+   legacyPerson(x,z,id,a,p.motion,sit,p.staffId,p.offer,p.pad,p.rider);camera.y=y
    continue
   }
   const range=Math.hypot(x-camera.x,z-camera.z)
@@ -64,7 +65,7 @@ function renderCrowd(s){
    studio.caster(x,1.15*actor.h-.24*sit,z,.52*actor.w,.808,.321,a)
    studio.caster(x,1.621*actor.h-.26*sit,z,.212,.32,.248,a)
   }
-  if(!visible(x,.94,z,1.142)||range>32)continue
+  if(!visible(x,.94+(p.lift||0),z,1.142)||range>32)continue
   const simple=range>(lowSpec?3.6:6.7),interval=simple?(lowSpec?.129:.092):range>4.2?.046:0
   const key=p.staffId>=0?'staff'+p.staffId:id+'-'+p.state
   const rig=studio.actors.rig,now=p.state==='demo'?loungeTime:time
@@ -137,6 +138,7 @@ function serveStaff(s){
  }
  if(!s.hired[1])return
  const job=dirty(s)
+ if(job>=6&&s.cash>=1000){mem.task=-1;mem.route=null;return}
  if(job>=0&&s.cash>=1000){
   if(mem.task!==job){
    const start=servicePath(job)

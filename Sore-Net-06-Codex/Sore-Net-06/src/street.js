@@ -4,7 +4,7 @@ function vehicle(v,rider=-1,parked=false){
  if(!visible(x,1,z,car?2.65:1.84))return
  const c=cos(a),s=sin(a),paint=['#d75437','#3e8493','#e8cb8c','#22847c','#325198','#b74d35'][id%6]
  const detail=Math.hypot(camera.x-x,camera.z-z)<(streetBudget()?15:9)
- const lamp=daylight(currentRoom.elapsed).dark>.26&&!parked
+ const lamp=daylight(currentRoom.elapsed,!!currentRoom.biz).dark>.26&&!parked
  const X=(u,f)=>x+u*c+f*s,Z=(u,f)=>z+u*s-f*c
  const part=(u,y,f,w,h,d,col,r=.02,b=0)=>roundBox(X(u,f),y,Z(u,f),w,h,d,col,r,a,b)
  function wheel(u,f,r,w){

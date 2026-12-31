@@ -18,7 +18,7 @@ async function check(){
   const previous=await save()
   assert.equal(previous.cash,25000)
   await p.addInitScript(s=>{
-   if(location.href.endsWith('07.html')&&!localStorage.getItem('sorenet-3d-v4'))
+   if(location.href.endsWith('08.html')&&!localStorage.getItem('sorenet-3d-v4'))
     localStorage.setItem('sorenet-3d-v4',JSON.stringify(s))
    const original=CanvasRenderingContext2D.prototype.fillText
    window.storeSeen=false
@@ -27,7 +27,7 @@ async function check(){
     return original.apply(this,args)
    }
   },previous)
-  await p.goto(url('Sore-Net-07.html'))
+  await p.goto(url('Sore-Net-08.html'))
   await p.locator('#title button.primary').click()
   const restored=await save()
   for(const k of ['v','cash','served','earned','own','stock','cart','hired','visits'])assert.deepEqual(restored[k],previous[k])

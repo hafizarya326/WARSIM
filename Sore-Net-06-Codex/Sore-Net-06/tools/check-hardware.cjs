@@ -4,7 +4,7 @@ const {chromium}=require('playwright')
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const dir=path.resolve(__dirname,'../docs/hardware')
 fs.mkdirSync(dir,{recursive:true})
-const src=fs.readFileSync(path.resolve(__dirname,'../Sore-Net-07.html'),'utf8')
+const src=fs.readFileSync(path.resolve(__dirname,'../Sore-Net-08.html'),'utf8')
 const labProbe=`
 window.qa={
  advance(dt=0){
@@ -226,7 +226,8 @@ async function test(browser,width,height,touch){
  assert.equal(last.state.repairs,1)
  await see(6);assert.deepEqual(last.live.score,[1,2])
  await see(1)
- assert.equal(last.state.ps.games,2);assert.equal(last.state.cash,129000)
+ assert.equal(last.state.ps.games,2);assert.equal(last.state.cash,128400)
+ assert.equal(last.state.biz.today.care,600);assert.equal(last.state.biz.today.ps,24000)
  assert.equal(last.state.served,2);assert.equal(last.state.earned,24000)
  stage('Dua laga, jeda servis, perbaikan dan pemasukan Rp24.000')
  await click('back');await see();await checkSave()
@@ -241,7 +242,7 @@ async function production(browser){
  page.on('pageerror',e=>errors.push(e.message))
  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
  await page.context().setOffline(true)
- await page.goto(pathToFileURL(path.resolve(dir,'../../Sore-Net-07.html')).href)
+ await page.goto(pathToFileURL(path.resolve(dir,'../../Sore-Net-08.html')).href)
  await page.locator('#title button.primary').click()
  const key=k=>page.keyboard.press(k)
  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('sorenet-3d-v4')))
@@ -303,7 +304,8 @@ async function main(){
   if(process.argv.includes('--offline'))return await production(browser)
   await test(browser,1366,768,false)
   await test(browser,390,844,true)
-  fs.writeFileSync(path.join(dir,'../final/hardware.json'),JSON.stringify({chrome:browser.version(),report},null,2)+'\n')
+  fs.mkdirSync(path.join(dir,'../business/regression'),{recursive:true})
+  fs.writeFileSync(path.join(dir,'../business/regression/hardware.json'),JSON.stringify({chrome:browser.version(),report},null,2)+'\n')
   await production(browser)
  }finally{await browser.close()}
 }
